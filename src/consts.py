@@ -11,11 +11,6 @@
 # the License is distributed on an "AS IS" BASIS, WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND,
 # either express or implied. See the License for the specific language governing permissions
 # and limitations under the License.
-MIMECAST_ERR_EMPTY_RESPONSE = (
-    "Status Code {code}. Empty response and no information in the header"
-)
-MIMECAST_UNABLE_TO_PARSE_ERR_DETAILS = "Cannot parse error details"
-MIMECAST_ERR_UNABLE_TO_PARSE_JSON_RESPONSE = "Unable to parse response as JSON. {error}"
 MIMECAST_ERR_INVALID_INT = (
     "Please provide a valid integer value in the '{key}' parameter"
 )
@@ -28,14 +23,6 @@ MIMECAST_ERR_NEGATIVE_INT = (
 DEFAULT_MAX_RESULTS = 100
 DEFAULT_MAX_PAGES = 1000
 DEFAULT_TIMEOUT = 30
-MIMECAST_ERR_CODE_UNAVAILABLE = "Error code unavailable"
-MIMECAST_ERR_MSG_UNKNOWN = "Unknown error occurred. Please check the asset configuration and|or action parameters"
-MIMECAST_PARSE_ERR_MSG = "Unable to parse the error message. Please check the asset configuration and|or action parameters"
-MIMECAST_ERR_CONNECTING_SERVER = (
-    "Error Connecting to the Mimecast server. Details: {error}"
-)
-MIMECAST_ERR_TEST_CONN_FAILED = "Test Connectivity Failed"
-MIMECAST_SUCC_TEST_CONN_PASSED = "Test Connectivity Passed"
 MIMECAST_ERR_PROCESSING_RESPONSE = (
     "Error occurred while processing the response from the server"
 )

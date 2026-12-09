@@ -12,17 +12,17 @@
 # See the License for the specific language governing permissions and
 # limitations under the License.
 from soar_sdk.abstract import SOARClient
-from ..app import app, Asset
-from ..app import AllowlistUrlOutput, AllowlistUrlParams
+
+from ..app import Asset, AllowlistUrlOutput, AllowlistUrlParams, StatusSummary, app
 from ..consts import MIMECAST_API_PATH_URL_CREATE, MIMECAST_SUCC_ALLOW_URL
-from ..helper import make_rest_call
+from ..helper import first_response_row, make_rest_call, parse_output
 
 
 @app.action(
     render_as="table",
     description="Adds URL to a managed URL allowlist",
     action_type="contain",
-    read_only=False,
+    summary_type=StatusSummary,
 )
 def allowlist_url(
     params: AllowlistUrlParams, soar: SOARClient, asset: Asset
@@ -31,17 +31,19 @@ def allowlist_url(
         "data": [
             {
                 "comment": params.comment,
-                "disableRewrite": not bool(params.enable_rewrite),
                 "url": params.url,
-                "disableUserAwareness": not bool(params.enable_user_awareness),
                 "disableLogClick": not bool(params.enable_log_click),
+                "disableRewrite": not bool(params.enable_rewrite),
+                "disableUserAwareness": not bool(params.enable_user_awareness),
                 "action": "permit",
                 "matchType": params.match_type or "explicit",
             }
         ]
     }
-    response = make_rest_call(
-        asset, MIMECAST_API_PATH_URL_CREATE, method="post", data=payload
+    response = make_rest_call(asset, MIMECAST_API_PATH_URL_CREATE, data=payload)
+    output = parse_output(
+        AllowlistUrlOutput, first_response_row(response, mutation=True), mutation=True
     )
+    soar.set_summary(StatusSummary(status=MIMECAST_SUCC_ALLOW_URL))
     soar.set_message(f"Status: {MIMECAST_SUCC_ALLOW_URL}")
-    return AllowlistUrlOutput.model_construct(**response["data"][0])
+    return output

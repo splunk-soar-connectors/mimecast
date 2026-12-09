@@ -12,31 +12,26 @@
 # See the License for the specific language governing permissions and
 # limitations under the License.
 from soar_sdk.abstract import SOARClient
-from ..app import app, Asset
-from ..app import DecodeUrlOutput, DecodeUrlParams, MetaOutput
-from ..consts import MIMECAST_API_PATH_URL_DECODE
-from ..helper import make_rest_call
+
+from ..app import Asset, DecodeUrlOutput, DecodeUrlParams, StatusSummary, app
+from ..consts import MIMECAST_API_PATH_URL_DECODE, MIMECAST_SUCC_DECODE_URL
+from ..helper import first_response_row, make_rest_call, parse_output
 
 
 @app.action(
     render_as="table",
     description="Decodes URL that was rewritten by Mimecast for on-click protection",
     action_type="investigate",
+    read_only=True,
+    summary_type=StatusSummary,
 )
 def decode_url(
     params: DecodeUrlParams, soar: SOARClient, asset: Asset
 ) -> DecodeUrlOutput:
     response = make_rest_call(
-        asset,
-        MIMECAST_API_PATH_URL_DECODE,
-        method="post",
-        data={"data": [{"url": params.url}]},
+        asset, MIMECAST_API_PATH_URL_DECODE, data={"data": [{"url": params.url}]}
     )
-    try:
-        result = response["data"][0]
-    except (KeyError, IndexError, TypeError) as error:
-        raise RuntimeError("Unable to process response") from error
-    soar.set_message("Status: Successfully decoded URL")
-    return DecodeUrlOutput.model_construct(
-        data=[], meta=MetaOutput.model_construct(status=200), **result
-    )
+    output = parse_output(DecodeUrlOutput, first_response_row(response))
+    soar.set_summary(StatusSummary(status=MIMECAST_SUCC_DECODE_URL))
+    soar.set_message(f"Status: {MIMECAST_SUCC_DECODE_URL}")
+    return output

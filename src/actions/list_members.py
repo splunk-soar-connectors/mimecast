@@ -12,35 +12,33 @@
 # See the License for the specific language governing permissions and
 # limitations under the License.
 from soar_sdk.abstract import SOARClient
-from ..app import app, Asset
-from ..app import ListMembersOutput, ListMembersParams
+
+from ..app import Asset, ListMembersOutput, ListMembersParams, MemberCountSummary, app
 from ..consts import MIMECAST_API_PATH_GROUP_MEMBERS
-from ..helper import paginate, validate_integer
+from ..helper import paginate, parse_output, validate_integer
 
 
 @app.action(
     render_as="table",
     description="Lists the members of a specified Mimecast group",
     action_type="investigate",
-    verbose="Here, page_size parameter is working as max_results parameter meaning it will return the max number of result provided.",
+    read_only=True,
+    summary_type=MemberCountSummary,
+    verbose="The page_size parameter limits the total number of members returned.",
 )
 def list_members(
     params: ListMembersParams, soar: SOARClient, asset: Asset
 ) -> ListMembersOutput:
-    limit = validate_integer(params.page_size, "page_size")
     response = paginate(
         asset,
         MIMECAST_API_PATH_GROUP_MEMBERS,
         data={"meta": {"pagination": {"pageToken": None}}, "data": [{"id": params.id}]},
-        limit=limit,
+        limit=validate_integer(params.page_size, "page_size"),
         data_key="groupMembers",
     )
-    response["members"] = response.pop("data")
-    response["data"] = []
-    count = (
-        len(response["members"][0].get("groupMembers", []))
-        if response["members"]
-        else 0
-    )
+    members = response.pop("data")
+    count = len(members[0]["groupMembers"]) if members else 0
+    output = parse_output(ListMembersOutput, {**response, "members": members})
+    soar.set_summary(MemberCountSummary(num_group_members=count))
     soar.set_message(f"Num group members: {count}")
-    return ListMembersOutput.model_validate(response)
+    return output

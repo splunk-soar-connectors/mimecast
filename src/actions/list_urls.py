@@ -12,32 +12,29 @@
 # See the License for the specific language governing permissions and
 # limitations under the License.
 from soar_sdk.abstract import SOARClient
-from ..app import app, Asset
-from ..app import ListUrlsOutput, ListUrlsParams, MetaOutput
+
+from ..app import Asset, ListUrlsOutput, ListUrlsParams, UrlCountSummary, app
 from ..consts import MIMECAST_API_PATH_URL_GET_ALL
-from ..helper import paginate, validate_integer
+from ..helper import paginate, parse_output, validate_integer
 
 
 @app.action(
     render_as="table",
     description="Lists all managed URLs from the black/white list",
     action_type="investigate",
+    read_only=True,
+    summary_type=UrlCountSummary,
 )
 def list_urls(
     params: ListUrlsParams, soar: SOARClient, asset: Asset
 ) -> list[ListUrlsOutput]:
-    limit = validate_integer(params.max_results, "max_results")
     response = paginate(
         asset,
         MIMECAST_API_PATH_URL_GET_ALL,
-        method="post",
         data={"meta": {"pagination": {"pageToken": None}}, "data": []},
-        limit=limit,
+        limit=validate_integer(params.max_results, "max_results"),
     )
-    soar.set_message(f"Num urls: {len(response['data'])}")
-    return [
-        ListUrlsOutput.model_construct(
-            data=[], meta=MetaOutput.model_construct(status=200), **item
-        )
-        for item in response["data"]
-    ]
+    outputs = [parse_output(ListUrlsOutput, row) for row in response["data"]]
+    soar.set_summary(UrlCountSummary(num_urls=len(outputs)))
+    soar.set_message(f"Num urls: {len(outputs)}")
+    return outputs

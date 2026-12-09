@@ -11,29 +11,22 @@
 # WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
 # See the License for the specific language governing permissions and
 # limitations under the License.
-"""Block a URL in Mimecast's managed URL list."""
-
 from soar_sdk.abstract import SOARClient
 
-from ..app import Asset, BlocklistUrlOutput, BlocklistUrlParams, app
-from ..consts import (
-    MIMECAST_API_PATH_URL_CREATE,
-    MIMECAST_ERR_PROCESSING_RESPONSE,
-    MIMECAST_SUCC_BLOCK_URL,
-)
-from ..helper import make_rest_call
+from ..app import Asset, BlocklistUrlOutput, BlocklistUrlParams, StatusSummary, app
+from ..consts import MIMECAST_API_PATH_URL_CREATE, MIMECAST_SUCC_BLOCK_URL
+from ..helper import first_response_row, make_rest_call, parse_output
 
 
 @app.action(
     render_as="table",
     description="Adds URL to a managed URL blocklist",
     action_type="contain",
-    read_only=False,
+    summary_type=StatusSummary,
 )
 def blocklist_url(
     params: BlocklistUrlParams, soar: SOARClient, asset: Asset
 ) -> BlocklistUrlOutput:
-    """Add the requested URL to the managed blocklist."""
     payload = {
         "data": [
             {
@@ -45,15 +38,10 @@ def blocklist_url(
             }
         ]
     }
-    response = make_rest_call(
-        asset,
-        MIMECAST_API_PATH_URL_CREATE,
-        method="post",
-        data=payload,
+    response = make_rest_call(asset, MIMECAST_API_PATH_URL_CREATE, data=payload)
+    output = parse_output(
+        BlocklistUrlOutput, first_response_row(response, mutation=True), mutation=True
     )
-    try:
-        result = response["data"][0]
-    except (KeyError, IndexError, TypeError) as error:
-        raise RuntimeError(MIMECAST_ERR_PROCESSING_RESPONSE) from error
+    soar.set_summary(StatusSummary(status=MIMECAST_SUCC_BLOCK_URL))
     soar.set_message(f"Status: {MIMECAST_SUCC_BLOCK_URL}")
-    return BlocklistUrlOutput.model_construct(**result)
+    return output

@@ -13,249 +13,249 @@
 # limitations under the License.
 """Shared Mimecast HTTP, OAuth, response, and pagination helpers."""
 
-from __future__ import annotations
-
+import re
 import uuid
+from ipaddress import ip_address
 
+import httpx
+from pydantic import ValidationError
 from soar_sdk.auth import OAuthConfig, SOARAssetOAuthClient
-from soar_sdk.auth.client import AuthorizationRequiredError, TokenExpiredError
+from soar_sdk.auth.client import (
+    AuthorizationRequiredError,
+    ConfigurationChangedError,
+    OAuthClientError,
+    TokenExpiredError,
+)
+from soar_sdk.exceptions import ActionFailure
 
 from .consts import (
     DEFAULT_MAX_PAGES,
     DEFAULT_MAX_RESULTS,
+    DEFAULT_TIMEOUT,
     MIMECAST_API_PATH_OAUTH_TOKEN,
-    MIMECAST_ERR_CODE_UNAVAILABLE,
-    MIMECAST_ERR_CONNECTING_SERVER,
-    MIMECAST_ERR_EMPTY_RESPONSE,
-    MIMECAST_ERR_MSG_UNKNOWN,
+    MIMECAST_ERR_INVALID_INT,
+    MIMECAST_ERR_NEGATIVE_AND_ZERO_INT,
+    MIMECAST_ERR_NEGATIVE_INT,
     MIMECAST_ERR_PAGINATION,
-    MIMECAST_ERR_UNABLE_TO_PARSE_JSON_RESPONSE,
-    MIMECAST_PARSE_ERR_MSG,
-    MIMECAST_UNABLE_TO_PARSE_ERR_DETAILS,
+    MIMECAST_ERR_PROCESSING_RESPONSE,
 )
 
 
-def _oauth_client(asset):
+def _get_access_token(asset, *, force_renew=False):
     config = OAuthConfig(
         client_id=asset.client_id,
         client_secret=asset.client_secret,
         token_endpoint=f"{asset.base_url.rstrip('/')}{MIMECAST_API_PATH_OAUTH_TOKEN}",
         grant_type="client_credentials",
     )
-    return SOARAssetOAuthClient(
-        config,
-        asset.auth_state,
-        verify_ssl=bool(asset.verify_server_cert),
-        timeout=30,
-    )
-
-
-def get_access_token(asset, *, force_renew=False):
-    """Return a cached OAuth token or fetch one through the SDK OAuth client."""
-    oauth = _oauth_client(asset)
-    if force_renew:
-        return oauth.fetch_token_with_client_credentials().access_token
     try:
-        return oauth.get_valid_token(auto_refresh=False).access_token
-    except (AuthorizationRequiredError, TokenExpiredError):
-        return oauth.fetch_token_with_client_credentials().access_token
-
-
-def _error_from_exception(error):
-    code = MIMECAST_ERR_CODE_UNAVAILABLE
-    message = MIMECAST_ERR_MSG_UNKNOWN
-    if getattr(error, "args", None):
-        if len(error.args) > 1:
-            code, message = error.args[:2]
-        else:
-            message = error.args[0]
-    try:
-        return (
-            f"{code}: {message}"
-            if code != MIMECAST_ERR_CODE_UNAVAILABLE
-            else str(message)
-        )
-    except Exception:
-        return MIMECAST_PARSE_ERR_MSG
+        with httpx.Client(
+            verify=asset.verify_server_cert, timeout=DEFAULT_TIMEOUT
+        ) as client:
+            oauth = SOARAssetOAuthClient(config, asset.auth_state, http_client=client)
+            if not force_renew:
+                try:
+                    return oauth.get_valid_token(auto_refresh=False).access_token
+                except (
+                    AuthorizationRequiredError,
+                    ConfigurationChangedError,
+                    TokenExpiredError,
+                ):
+                    # Client-credential assets can request a new token without reauthorization.
+                    pass
+            return oauth.fetch_token_with_client_credentials().access_token
+    except (OAuthClientError, ValidationError, httpx.InvalidURL) as error:
+        raise ActionFailure(
+            "Could not authenticate with Mimecast. Check the asset credentials and API URL."
+        ) from error
 
 
 def _process_response(response):
-    """Match the legacy response handling and raise actionable errors."""
-    content_type = response.headers.get("Content-Type", "").lower()
-    if "json" in content_type:
+    """Check HTTP and Mimecast function status before returning a JSON object."""
+    status = response.status_code
+    if not response.content and response.is_success:
+        return {}
+    if "json" not in response.headers.get("Content-Type", "").lower():
+        raise ActionFailure(f"Expected a JSON response from Mimecast (HTTP {status}).")
+    try:
+        payload = response.json()
+    except ValueError as error:
+        raise ActionFailure(
+            f"Mimecast returned invalid JSON (HTTP {status})."
+        ) from error
+    if not isinstance(payload, dict):
+        raise ActionFailure(f"Expected a JSON object from Mimecast (HTTP {status}).")
+
+    if payload.get("fail"):
         try:
-            payload = response.json()
-        except Exception as error:
-            raise RuntimeError(
-                MIMECAST_ERR_UNABLE_TO_PARSE_JSON_RESPONSE.format(
-                    error=_error_from_exception(error)
-                )
-            ) from error
-        fail = payload.get("fail", False)
-        if not fail:
-            return payload
-        try:
-            message = fail[0]["errors"][0]["message"]
+            message = payload["fail"][0]["errors"][0]["message"]
         except (KeyError, IndexError, TypeError) as error:
-            raise RuntimeError(MIMECAST_PARSE_ERR_MSG) from error
-        raise RuntimeError(f"Error from server. Message from server: {message} ")
-
-    if "html" in content_type:
-        try:
-            from bs4 import BeautifulSoup
-
-            soup = BeautifulSoup(response.text, "html.parser")
-            for element in soup(["script", "style", "footer", "nav"]):
-                element.extract()
-            error_text = "\n".join(
-                line.strip() for line in soup.text.split("\n") if line.strip()
+            raise ActionFailure(
+                f"Mimecast reported a failure (HTTP {status})."
+            ) from error
+        if isinstance(message, str) and message.strip():
+            raise ActionFailure(
+                f"Error from server. Message from server: {' '.join(message.split())[:512]}"
             )
-        except Exception:
-            error_text = MIMECAST_UNABLE_TO_PARSE_ERR_DETAILS
-        message = (
-            f"Status Code: {response.status_code}. Data from server:\n{error_text}\n"
+        raise ActionFailure(f"Mimecast reported a failure (HTTP {status}).")
+
+    meta = payload.get("meta")
+    function_status = meta.get("status") if isinstance(meta, dict) else None
+    if not response.is_success:
+        raise ActionFailure(f"Mimecast request failed (HTTP {status}).")
+    if isinstance(function_status, int) and function_status >= 400:
+        raise ActionFailure(
+            f"Mimecast request failed (function status {function_status})."
         )
-        raise RuntimeError(message.replace("{", "{{").replace("}", "}}"))
-
-    if not response.text:
-        if response.status_code == 200:
-            return {}
-        raise RuntimeError(
-            MIMECAST_ERR_EMPTY_RESPONSE.format(code=response.status_code)
-        )
-
-    message = (
-        f"Can't process response from server. Status Code: {response.status_code} "
-        f"Data from server: {response.text}"
-    )
-    raise RuntimeError(message.replace("{", "{{").replace("}", "}}"))
+    return payload
 
 
-def make_rest_call(
-    asset, endpoint, *, params=None, data=None, method="get", headers=None, **kwargs
-):
-    """Call the Mimecast REST API, refreshing the client-credentials token on 401."""
-    import httpx
-
-    token = get_access_token(asset)
-    request_headers = {
+def make_rest_call(asset, endpoint, *, data, force_renew=False):
+    """POST to a Mimecast endpoint and retry once if its bearer token is rejected."""
+    token = _get_access_token(asset, force_renew=force_renew)
+    headers = {
         "Authorization": f"Bearer {token}",
         "Content-Type": "application/json",
         "x-request-id": str(uuid.uuid4()),
     }
-    if headers:
-        request_headers.update(headers)
     url = f"{asset.base_url.rstrip('/')}{endpoint}"
     try:
         with httpx.Client(
-            verify=bool(asset.verify_server_cert),
-            timeout=30,
-            follow_redirects=True,
+            verify=asset.verify_server_cert, timeout=DEFAULT_TIMEOUT
         ) as client:
-            response = client.request(
-                method.upper(),
-                url,
-                headers=request_headers,
-                json=data,
-                params=params,
-                **kwargs,
-            )
+            response = client.post(url, headers=headers, json=data)
             if response.status_code == 401:
-                request_headers["Authorization"] = (
-                    f"Bearer {get_access_token(asset, force_renew=True)}"
+                headers["Authorization"] = (
+                    f"Bearer {_get_access_token(asset, force_renew=True)}"
                 )
-                response = client.request(
-                    method.upper(),
-                    url,
-                    headers=request_headers,
-                    json=data,
-                    params=params,
-                    **kwargs,
-                )
-    except httpx.InvalidURL as error:
-        raise RuntimeError(f"Error connecting to server. Invalid URL {url}") from error
-    except httpx.ConnectError as error:
-        raise RuntimeError(
-            f"Error Details: Connection Refused from the Server {url}"
-        ) from error
-    except httpx.RequestError as error:
-        raise RuntimeError(
-            MIMECAST_ERR_CONNECTING_SERVER.format(error=_error_from_exception(error))
+                response = client.post(url, headers=headers, json=data)
+    except (httpx.InvalidURL, httpx.RequestError) as error:
+        raise ActionFailure(
+            f"Could not complete the Mimecast request ({type(error).__name__})."
         ) from error
     return _process_response(response)
 
 
-def paginate(
-    asset, endpoint, *, data, limit=None, method="post", data_key=None, params=None
-):
-    """Fetch Mimecast pagination pages while guarding repeated tokens and limits."""
+def response_rows(value):
+    """Validate an API array of objects without requiring any rows."""
+    if not isinstance(value, list) or any(not isinstance(row, dict) for row in value):
+        raise ActionFailure(MIMECAST_ERR_PROCESSING_RESPONSE)
+    return value
+
+
+def _invalid_output_message(mutation):
+    if mutation:
+        return (
+            "Mimecast acknowledged the request, but the result could not be read. "
+            "Check the remote state before retrying."
+        )
+    return MIMECAST_ERR_PROCESSING_RESPONSE
+
+
+def parse_output(model, data, *, mutation=False):
+    """Report unexpected response fields without exposing their values in errors."""
+    try:
+        return model.model_validate(data)
+    except ValidationError as error:
+        raise ActionFailure(_invalid_output_message(mutation)) from error
+
+
+def first_response_row(response, *, mutation=False):
+    """Extract the first row from an endpoint that should return one."""
+    rows = response.get("data")
+    if not isinstance(rows, list) or not rows or not isinstance(rows[0], dict):
+        raise ActionFailure(_invalid_output_message(mutation))
+    return rows[0]
+
+
+def next_page_token(response):
+    """Read an optional continuation token without hiding malformed metadata."""
+    meta = response.get("meta")
+    if meta is None:
+        return None
+    if not isinstance(meta, dict):
+        raise ActionFailure(MIMECAST_ERR_PROCESSING_RESPONSE)
+    pagination = meta.get("pagination")
+    if pagination is None:
+        return None
+    if not isinstance(pagination, dict):
+        raise ActionFailure(MIMECAST_ERR_PROCESSING_RESPONSE)
+    token = pagination.get("next")
+    if token is not None and not isinstance(token, str):
+        raise ActionFailure(MIMECAST_ERR_PROCESSING_RESPONSE)
+    return token or None
+
+
+def paginate(asset, endpoint, *, data, limit=None, data_key=None):
+    """Accumulate actual result rows, preserving the response envelope."""
     page_size = (
         min(DEFAULT_MAX_RESULTS, limit) if limit is not None else DEFAULT_MAX_RESULTS
     )
-    data.setdefault("meta", {}).setdefault("pagination", {}).update(
-        {"pageSize": page_size}
-    )
+    pagination = data["meta"]["pagination"]
+    pagination["pageSize"] = page_size
+
     response = {}
-    count = 0
+    rows = []
+    grouped = {}
     seen_tokens = set()
     for _ in range(DEFAULT_MAX_PAGES):
-        interim = make_rest_call(
-            asset, endpoint, params=params, data=data, method=method
-        )
-        if response:
-            response["meta"].update(interim.get("meta", {}))
-            response.setdefault("fail", []).extend(interim.get("fail", []))
-            if data_key is None:
-                response.setdefault("data", []).extend(interim.get("data", []))
-            else:
-                target = response["data"][0]
-                incoming = interim["data"][0]
-                for key, value in incoming.items():
-                    if isinstance(value, list):
-                        target.setdefault(key, []).extend(value)
-                    else:
-                        target[key] = value
+        page = make_rest_call(asset, endpoint, data=data)
+        page_rows = response_rows(page.get("data"))
+        if data_key is None:
+            items = page_rows
+        elif page_rows:
+            page_group = page_rows[0]
+            items = response_rows(page_group.get(data_key))
+            grouped.update(
+                {key: value for key, value in page_group.items() if key != data_key}
+            )
         else:
-            response = interim
-        count += (
-            interim.get("meta", {}).get("pagination", {}).get("pageSize", page_size)
-        )
-        if limit is not None and count >= limit:
+            items = []
+        rows.extend(items)
+        response.update(page)
+
+        next_token = next_page_token(page)
+        if (limit is not None and len(rows) >= limit) or not next_token:
+            rows = rows[:limit]
             if data_key is None:
-                response["data"] = response.get("data", [])[:limit]
+                response["data"] = rows
+            elif rows or grouped or page_rows:
+                response["data"] = [{**grouped, data_key: rows}]
             else:
-                response["data"][0][data_key] = response["data"][0].get(data_key, [])[
-                    :limit
-                ]
-            return response
-        next_token = interim.get("meta", {}).get("pagination", {}).get("next")
-        if not next_token:
+                response["data"] = []
             return response
         if next_token in seen_tokens:
-            raise RuntimeError(MIMECAST_ERR_PAGINATION)
+            raise ActionFailure(MIMECAST_ERR_PAGINATION)
         seen_tokens.add(next_token)
-        data["meta"]["pagination"]["pageToken"] = next_token
-    raise RuntimeError(MIMECAST_ERR_PAGINATION)
+        pagination["pageToken"] = next_token
+    raise ActionFailure(MIMECAST_ERR_PAGINATION)
 
 
-def validate_integer(value, key, *, allow_zero=False):
-    """Validate a positive or non-negative integer action parameter."""
-    from .consts import (
-        MIMECAST_ERR_INVALID_INT,
-        MIMECAST_ERR_NEGATIVE_AND_ZERO_INT,
-        MIMECAST_ERR_NEGATIVE_INT,
-    )
-
+def validate_integer(value, key):
+    """Validate a positive integer action parameter."""
     if value is None:
         return None
     try:
-        if not float(value).is_integer():
-            raise ValueError(MIMECAST_ERR_INVALID_INT.format(key=key))
         parsed = int(value)
-    except (TypeError, ValueError) as error:
-        raise ValueError(MIMECAST_ERR_INVALID_INT.format(key=key)) from error
+        if parsed != value:
+            raise ValueError
+    except (TypeError, ValueError, OverflowError) as error:
+        raise ActionFailure(MIMECAST_ERR_INVALID_INT.format(key=key)) from error
     if parsed < 0:
-        raise ValueError(MIMECAST_ERR_NEGATIVE_INT.format(key=key))
-    if parsed == 0 and not allow_zero:
-        raise ValueError(MIMECAST_ERR_NEGATIVE_AND_ZERO_INT.format(key=key))
+        raise ActionFailure(MIMECAST_ERR_NEGATIVE_INT.format(key=key))
+    if parsed == 0:
+        raise ActionFailure(MIMECAST_ERR_NEGATIVE_AND_ZERO_INT.format(key=key))
     return parsed
+
+
+def member_filter(member):
+    """Select the email or domain field for a group membership request."""
+    if len(member) <= 255:
+        if re.fullmatch(r"[^\s@]+@[^\s@]+\.[^\s@]+", member):
+            return {"emailAddress": member}
+        if re.fullmatch(r"[\w-]+(?:\.[\w-]+)*\.?", member):
+            try:
+                ip_address(member.rstrip("."))
+            except ValueError:
+                return {"domain": member}
+    raise ActionFailure("Member must be an email address or a domain name.")

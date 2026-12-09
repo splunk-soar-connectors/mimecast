@@ -12,31 +12,37 @@
 # See the License for the specific language governing permissions and
 # limitations under the License.
 from soar_sdk.abstract import SOARClient
-from ..app import app, Asset
-from ..app import AllowlistSenderOutput, AllowlistSenderParams
+
+from ..app import (
+    Asset,
+    AllowlistSenderOutput,
+    AllowlistSenderParams,
+    StatusSummary,
+    app,
+)
 from ..consts import MIMECAST_API_PATH_SENDER_MANAGE
-from ..helper import make_rest_call
+from ..helper import first_response_row, make_rest_call, parse_output
 
 
 @app.action(
     render_as="table",
     description="Allows a specific sender and recipient in Mimecast",
     action_type="contain",
-    read_only=False,
+    summary_type=StatusSummary,
 )
 def allowlist_sender(
     params: AllowlistSenderParams, soar: SOARClient, asset: Asset
 ) -> AllowlistSenderOutput:
-    try:
-        response = make_rest_call(
-            asset,
-            MIMECAST_API_PATH_SENDER_MANAGE,
-            method="post",
-            data={
-                "data": [{"sender": params.sender, "to": params.to, "action": "permit"}]
-            },
-        )
-        soar.set_message("Status: Successful permit")
-        return AllowlistSenderOutput.model_validate(response["data"][0])
-    except Exception as error:
-        raise RuntimeError(str(error)) from error
+    response = make_rest_call(
+        asset,
+        MIMECAST_API_PATH_SENDER_MANAGE,
+        data={"data": [{"sender": params.sender, "to": params.to, "action": "permit"}]},
+    )
+    output = parse_output(
+        AllowlistSenderOutput,
+        first_response_row(response, mutation=True),
+        mutation=True,
+    )
+    soar.set_summary(StatusSummary(status="Successful permit"))
+    soar.set_message("Status: Successful permit")
+    return output

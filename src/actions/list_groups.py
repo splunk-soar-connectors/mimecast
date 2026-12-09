@@ -12,34 +12,41 @@
 # See the License for the specific language governing permissions and
 # limitations under the License.
 from soar_sdk.abstract import SOARClient
-from ..app import app, Asset
-from ..app import ListGroupsOutput, ListGroupsParams
+
+from ..app import Asset, GroupCountSummary, ListGroupsOutput, ListGroupsParams, app
 from ..consts import MIMECAST_API_PATH_GROUP_LIST
-from ..helper import paginate, validate_integer
+from ..helper import paginate, parse_output, validate_integer
 
 
 @app.action(
     render_as="table",
     description="Lists all Mimecast groups matching the requested search criteria",
     action_type="investigate",
-    verbose="Here, page_size parameter is working as max_results parameter meaning it will return the max number of result provided.",
+    read_only=True,
+    summary_type=GroupCountSummary,
+    verbose="The page_size parameter limits the total number of groups returned.",
 )
 def list_groups(
     params: ListGroupsParams, soar: SOARClient, asset: Asset
 ) -> ListGroupsOutput:
-    data = {"meta": {"pagination": {"pageToken": None}}, "data": []}
-    filters = {}
-    if params.query is not None:
-        filters["query"] = params.query
-    if params.source is not None:
-        filters["source"] = params.source
-    if filters:
-        data["data"].append(filters)
-    limit = validate_integer(params.page_size, "page_size")
+    filters = {
+        key: value
+        for key, value in (("query", params.query), ("source", params.source))
+        if value is not None
+    }
     response = paginate(
-        asset, MIMECAST_API_PATH_GROUP_LIST, data=data, limit=limit, data_key="folders"
+        asset,
+        MIMECAST_API_PATH_GROUP_LIST,
+        data={
+            "meta": {"pagination": {"pageToken": None}},
+            "data": [filters] if filters else [],
+        },
+        limit=validate_integer(params.page_size, "page_size"),
+        data_key="folders",
     )
-    response["groups"] = response.pop("data")
-    count = len(response["groups"][0].get("folders", [])) if response["groups"] else 0
+    groups = response.pop("data")
+    count = len(groups[0]["folders"]) if groups else 0
+    output = parse_output(ListGroupsOutput, {**response, "groups": groups})
+    soar.set_summary(GroupCountSummary(num_groups=count))
     soar.set_message(f"Num groups: {count}")
-    return ListGroupsOutput.model_validate(response)
+    return output

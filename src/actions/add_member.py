@@ -12,32 +12,29 @@
 # See the License for the specific language governing permissions and
 # limitations under the License.
 from soar_sdk.abstract import SOARClient
-from ..app import app, Asset
-from ..app import AddMemberOutput, AddMemberParams
+
+from ..app import Asset, AddMemberOutput, AddMemberParams, StatusSummary, app
 from ..consts import MIMECAST_API_PATH_GROUP_MEMBER_ADD, MIMECAST_SUCC_ADD_MEMBER
-from ..helper import make_rest_call
+from ..helper import first_response_row, make_rest_call, member_filter, parse_output
 
 
 @app.action(
     render_as="table",
     description="Add a sender or domain to a Mimecast group",
     action_type="contain",
-    read_only=False,
+    summary_type=StatusSummary,
 )
 def add_member(
     params: AddMemberParams, soar: SOARClient, asset: Asset
 ) -> AddMemberOutput:
-    member = params.member
-    member_key = "domain" if "." in member and "@" not in member else "emailAddress"
-    try:
-        response = make_rest_call(
-            asset,
-            MIMECAST_API_PATH_GROUP_MEMBER_ADD,
-            method="post",
-            data={"data": [{"id": params.id, member_key: member}]},
-        )
-        data = response["data"][0]
-        soar.set_message(f"Status: {MIMECAST_SUCC_ADD_MEMBER}")
-        return AddMemberOutput.model_construct(**data)
-    except Exception as error:
-        raise RuntimeError(str(error)) from error
+    response = make_rest_call(
+        asset,
+        MIMECAST_API_PATH_GROUP_MEMBER_ADD,
+        data={"data": [{"id": params.id, **member_filter(params.member)}]},
+    )
+    output = parse_output(
+        AddMemberOutput, first_response_row(response, mutation=True), mutation=True
+    )
+    soar.set_summary(StatusSummary(status=MIMECAST_SUCC_ADD_MEMBER))
+    soar.set_message(f"Status: {MIMECAST_SUCC_ADD_MEMBER}")
+    return output

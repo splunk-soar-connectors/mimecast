@@ -124,19 +124,13 @@ action_result.data.\*.path | string | | /endpoint |
 action_result.data.\*.matchType | string | | explicit |
 action_result.data.\*.action | string | | block |
 action_result.data.\*.comment | string | | Blocking explicit match of URL |
-action_result.data.\*.data.\*.accessKey | string | | mYtOL3XZCOwG96BOiFTZRmoklKVtWs5mZQAYYEWr_6Xa7gxlrzrJzV3Z0e8Cc9KdXEdky6tY2rsanORwdJZ6Kx3DDx-9pXjiLBcbw1GeCF3wRYCQQA68vTpNxYtS9Ig5o-PiVQj0zM_MFsCXGujUaQ |
-action_result.data.\*.data.\*.bindingType | string | | one_step |
-action_result.data.\*.data.\*.duration | numeric | | 43200000 |
-action_result.data.\*.data.\*.extendOnValidate | boolean | | True False |
-action_result.data.\*.data.\*.lastUserToken | string | | jkSriGTYpk1YBpV2DW9N-R7wfLj4v5YzB5SBRuBm2qLx-zwK8vkNenL9gHjF9MWlgHtFPfIdsRsRzk0Fbk0SBkGk-1Sb-pbchfzp3ZWWAyvNT2KrQe1Sx0-OFUeEk6IP |
-action_result.data.\*.data.\*.secretKey | string | | AKVduu61lRwuZHyG80wcBNGyy+BoCBNuQTht+gf6e5hFpyc8QDb7SZF9saiHIrozK7EwiMFo/bKkxP10ZbWSQA== |
-action_result.data.\*.data.\*.username | string | | test@testxyz.com |
 action_result.data.\*.disableLogClick | boolean | | True False |
 action_result.data.\*.disableRewrite | boolean | | True False |
 action_result.data.\*.disableUserAwareness | boolean | | True False |
 action_result.data.\*.meta.status | numeric | | 200 |
 action_result.data.\*.port | numeric | | -1 |
 action_result.data.\*.queryString | string | | |
+action_result.summary.status | string | | |
 summary.total_objects | numeric | | 1 |
 summary.total_objects_successful | numeric | | 1 |
 
@@ -167,6 +161,7 @@ action_result.data.\*.domain | string | `domain` | testxyz.com |
 action_result.data.\*.folderId | string | `mimecast group id` | eNoVzr0OgjAUQOF3uasMVv6EjUAQJKBGSWektwZFii1tJMZ3F_eTL-cDClstsWMQAn8VZo3lUNValXI7Z7f7PuVekuZ5Qd-7hGozy3jcHFe13UwZOcT0lPuP7mIix3XpFSzoWTNCyJteoQWtVpN4omwFw4WPz1VCIj9wgiU0KFUnBgiJBVz0DOV_wfFt4n1_fKEv7A |
 action_result.data.\*.id | string | | eNoVzU8LgjAYgPHvsqtCzRait5qp_bOYiB06OV9jaXth08ii756dH_g9H2JBDgZUTUKSDMn9OhPHG-ydU2nSg-zbBRN66WT0jPNs9Ksuj_xdUarte8QXbwRu-EXE65TyysaauEQOtscHGIk1TCTPs4iu_IAFU3uCsQo1CalLGuxqMJ3S7X_tBR5j3x_CFS1J |
 action_result.data.\*.internal | boolean | | True False |
+action_result.summary.status | string | | |
 summary.total_objects | numeric | | 1 |
 summary.total_objects_successful | numeric | | 1 |
 
@@ -197,6 +192,7 @@ action_result.data.\*.domain | string | `domain` | testxyz.com |
 action_result.data.\*.folderId | string | `mimecast group id` | eNoVzr0OgjAUQOF3uasMVv6EjUAQJKBGSWektwZFii1tJMZ3F_eTL-cDClstsWMQAn8VZo3lUNValXI7Z7f7PuVekuZ5Qd-7hGozy3jcHFe13UwZOcT0lPuP7mIix3XpFSzoWTNCyJteoQWtVpN4omwFw4WPz1VCIj9wgiU0KFUnBgiJBVz0DOV_wfFt4n1_fKEv7A |
 action_result.data.\*.id | string | | eNoVzU8LgjAYgPHvsqtCzRait5qp_bOYiB06OV9jaXth08ii756dH_g9H2JBDgZUTUKSDMn9OhPHG-ydU2nSg-zbBRN66WT0jPNs9Ksuj_xdUarte8QXbwRu-EXE65TyysaauEQOtscHGIk1TCTPs4iu_IAFU3uCsQo1CalLGuxqMJ3S7X_tBR5j3x_CFS1J |
 action_result.data.\*.internal | boolean | | True False |
+action_result.summary.status | string | | |
 summary.total_objects | numeric | | 1 |
 summary.total_objects_successful | numeric | | 1 |
 
@@ -224,16 +220,10 @@ action_result.parameter.sender | string | `email` | |
 action_result.parameter.to | string | `email` | |
 action_result.data.\*.sender | string | `email` | test@testxyz.com |
 action_result.data.\*.to | string | `email` | test@testxyz.com |
-action_result.data.\*.data.\*.accessKey | string | | mYtOL3XZCOwG96BOiFTZRmoklKVtWs5mZQAYYEWr_6Xa7gxlrzrJzV3Z0e8Cc9KdXEdky6tY2rsanORwdJZ6Kx3DDx-9pXjiLBcbw1GeCF1ju01-7iI1kyxfjBejH9OFnzeQBbAJ0bMHJw6VRPTdww |
-action_result.data.\*.data.\*.bindingType | string | | one_step |
-action_result.data.\*.data.\*.duration | numeric | | 43200000 |
-action_result.data.\*.data.\*.extendOnValidate | boolean | | True False |
-action_result.data.\*.data.\*.lastUserToken | string | | jkSriGTYpk1YBpV2DW9N-R7wfLj4v5YzB5SBRuBm2qLx-zwK8vkNenL9gHjF9MWlgHtFPfIdsRsRzk0Fbk0SBkGk-1Sb-pbchfzp3ZWWAyvNT2KrQe1Sx0-OFUeEk6IP |
-action_result.data.\*.data.\*.secretKey | string | | 794FOm06JKZ+SVuXyJnlyrwyU7taE+LRrf5K3bs5UmWzC0A5rX9lxmdFeuo5Xw6iiIn2HvJR/27uFe/4cWq0UA== |
-action_result.data.\*.data.\*.username | string | | test@testxyz.com |
 action_result.data.\*.id | string | | MTOKEN:eNoVzU0LgjAcgPHv8r8myNQlelNHOYRMLNbBi7odRjhjb_RC3z07P_B7PmDE7LSQHHJo_PKueyTNEKqOtzdcl2Vih3BPDpQ27HkkzPmXrh7ReXeNR1ujtmIdTe_y4osEYzZBALMzdl2EnlcuNrPqTwQVaZZkW_NCG7kqyFEAy6iMUPw_jlCMvz8iLiut |
 action_result.data.\*.meta.status | numeric | | 200 |
 action_result.data.\*.type | string | | Block |
+action_result.summary.status | string | | |
 summary.total_objects | numeric | | 1 |
 summary.total_objects_successful | numeric | | 1 |
 
@@ -263,6 +253,7 @@ action_result.data.\*.sender | string | `email` | test@testxyz.com |
 action_result.data.\*.to | string | `email` | test@testxyz.com |
 action_result.data.\*.id | string | | MTOKEN:eNqrVipOTS4tSs1MUbJSsixNyonyDYtINTKqTMvzKQjwyo3MKTNzcfP09A6vcHcJLy2rLHIuMArQDjVOLPEw9HcOD_Q0z84MKXM0MTUNT1LSUUouLS7Jz00tSs5PSQWa6Bzs52LoaG5pYgmUK0stKs7Mz1OyMtRRyk3MK07NSwFZa2RobFYLAA6zK7o |
 action_result.data.\*.type | string | | Permit |
+action_result.summary.status | string | | |
 summary.total_objects | numeric | | 1 |
 summary.total_objects_successful | numeric | | 1 |
 
@@ -308,6 +299,7 @@ action_result.data.\*.disableRewrite | boolean | | True False |
 action_result.data.\*.disableUserAwareness | boolean | | True False |
 action_result.data.\*.port | numeric | | -1 |
 action_result.data.\*.queryString | string | | |
+action_result.summary.status | string | | |
 summary.total_objects | numeric | | 1 |
 summary.total_objects_successful | numeric | | 1 |
 
@@ -333,6 +325,7 @@ action_result.message | string | | |
 action_result.parameter.id | string | `mimecast url id` | |
 action_result.data.\*.data.\*.id | string | `mimecast url id` | |
 action_result.data.\*.meta.status | numeric | | 200 |
+action_result.summary.status | string | | |
 summary.total_objects | numeric | | 1 |
 summary.total_objects_successful | numeric | | 1 |
 
@@ -358,6 +351,7 @@ action_result.message | string | | |
 action_result.parameter.id | string | `mimecast url id` | |
 action_result.data.\*.data.\*.id | string | `mimecast url id` | |
 action_result.data.\*.meta.status | numeric | | 200 |
+action_result.summary.status | string | | |
 summary.total_objects | numeric | | 1 |
 summary.total_objects_successful | numeric | | 1 |
 
@@ -366,7 +360,7 @@ summary.total_objects_successful | numeric | | 1 |
 Lists all managed URLs from the black/white list
 
 Type: **investigate** <br>
-Read only: **False**
+Read only: **True**
 
 #### Action Parameters
 
@@ -388,19 +382,13 @@ action_result.data.\*.path | string | | /log |
 action_result.data.\*.matchType | string | | explicit |
 action_result.data.\*.id | string | `mimecast url id` | |
 action_result.data.\*.comment | string | | test comment |
-action_result.data.\*.data.\*.accessKey | string | | mYtOL3XZCOwG96BOiFTZRmoklKVtWs5mZQAYYEWr_6Xa7gxlrzrJzV3Z0e8Cc9KdXEdky6tY2rsanORwdJZ6Kx3DDx-9pXjiLBcbw1GeCF2gzFR9l2U5WxFqV1CrtNpfW80-HWBstaeD3U1BpoPtRA |
-action_result.data.\*.data.\*.bindingType | string | | one_step |
-action_result.data.\*.data.\*.duration | numeric | | 43200000 |
-action_result.data.\*.data.\*.extendOnValidate | boolean | | True False |
-action_result.data.\*.data.\*.lastUserToken | string | | jkSriGTYpk1YBpV2DW9N-R7wfLj4v5YzB5SBRuBm2qLx-zwK8vkNenL9gHjF9MWlgHtFPfIdsRsRzk0Fbk0SBkGk-1Sb-pbchfzp3ZWWAyvNT2KrQe1Sx0-OFUeEk6IP |
-action_result.data.\*.data.\*.secretKey | string | | v3Qcy3Urc8qIfZZ5I7+MuFr62hVAIk0VAXQVZYVD4DYIPiqePdyjyyzr9gfRdjWTiUaQa8R0YG19cmZaUC/mFA== |
-action_result.data.\*.data.\*.username | string | | test@testxyz.com |
 action_result.data.\*.disableLogClick | boolean | | True False |
 action_result.data.\*.disableRewrite | boolean | | True False |
 action_result.data.\*.disableUserAwareness | boolean | | True False |
 action_result.data.\*.meta.status | numeric | | 200 |
 action_result.data.\*.port | numeric | | -1 |
 action_result.data.\*.queryString | string | | |
+action_result.summary.num_urls | numeric | | |
 summary.total_objects | numeric | | 1 |
 summary.total_objects_successful | numeric | | 1 |
 
@@ -409,9 +397,9 @@ summary.total_objects_successful | numeric | | 1 |
 Lists all Mimecast groups matching the requested search criteria
 
 Type: **investigate** <br>
-Read only: **False**
+Read only: **True**
 
-Here, page_size parameter is working as max_results parameter meaning it will return the max number of result provided.
+The page_size parameter limits the total number of groups returned.
 
 #### Action Parameters
 
@@ -443,6 +431,7 @@ action_result.data.\*.meta.pagination.pageSize | numeric | | 1 |
 action_result.data.\*.meta.pagination.previous | string | | eNodjc0KgkAYAN9lrwm5Jth2q6wof1BEsehi66dslhv7uUVG7555HAZmPuRR1ICiB1GSBTUIAtdqBBJRv07dJj80p1l7ntrNtcJXi2YaB_vtJgIdX96BlWbyljCxoqzKLA93_jzstccmRycnBuEaO3kHxWUJQ3KdhC5dOsxmg3uCQiHbcauAS1ViV6ju_za_PzBDMfk |
 action_result.data.\*.meta.pagination.totalCount | numeric | | 3 |
 action_result.data.\*.meta.status | numeric | | 200 |
+action_result.summary.num_groups | numeric | | |
 summary.total_objects | numeric | | 1 |
 summary.total_objects_successful | numeric | | 1 |
 
@@ -451,9 +440,9 @@ summary.total_objects_successful | numeric | | 1 |
 Lists the members of a specified Mimecast group
 
 Type: **investigate** <br>
-Read only: **False**
+Read only: **True**
 
-Here, page_size parameter is working as max_results parameter meaning it will return the max number of result provided.
+The page_size parameter limits the total number of members returned.
 
 #### Action Parameters
 
@@ -470,23 +459,17 @@ action_result.status | string | | success failure |
 action_result.message | string | | |
 action_result.parameter.page_size | numeric | | |
 action_result.parameter.id | string | `mimecast group id` | |
-action_result.data.\*.data.\*.accessKey | string | | mYtOL3XZCOwG96BOiFTZRmoklKVtWs5mZQAYYEWr_6Xa7gxlrzrJzV3Z0e8Cc9KdXEdky6tY2rsanORwdJZ6Kx3DDx-9pXjiLBcbw1GeCF1LIkFBmcSuTgH2iOYJSDmtlB1aoWrtEDBXPvZo9R1hKg |
-action_result.data.\*.data.\*.bindingType | string | | one_step |
-action_result.data.\*.data.\*.duration | numeric | | 43200000 |
-action_result.data.\*.data.\*.extendOnValidate | boolean | | True False |
-action_result.data.\*.data.\*.lastUserToken | string | | jkSriGTYpk1YBpV2DW9N-R7wfLj4v5YzB5SBRuBm2qLx-zwK8vkNenL9gHjF9MWlgHtFPfIdsRsRzk0Fbk0SBkGk-1Sb-pbchfzp3ZWWAyvNT2KrQe1Sx0-OFUeEk6IP |
-action_result.data.\*.data.\*.secretKey | string | | 3evohKj8qAouCNB+d/l50KhacNnZXVzIoBpASczWBUM9UXQLw7Q085MYw9NkW+HrGojtRapmAIzVUo/9L7MHiA== |
-action_result.data.\*.data.\*.username | string | | test@testxyz.com |
 action_result.data.\*.members.\*.groupMembers.\*.emailAddress | string | `email` | test@testxyz.com |
 action_result.data.\*.members.\*.groupMembers.\*.domain | string | `domain` | testxyz.com |
 action_result.data.\*.members.\*.groupMembers.\*.internal | boolean | | True False |
 action_result.data.\*.members.\*.groupMembers.\*.name | string | | |
 action_result.data.\*.members.\*.groupMembers.\*.type | string | | created_manually |
-action_result.data.\*.meta.pagination.next | string | | eNodjd0KgjAYQN9lt3nhhrXWXX9GmKKIkpdr-4xBbbK5fozePfPycOCcD-r4FZwaQEm0wgFyILydAHEaR10b0kXyynkzx1q38pmGVZEe430Ovri8U1LV5lYytcGsrUniDqdlNviEzRp6RgES3vXmDlYYCWNxW2Y7vKYsYqN7gHXK6OlqQRgrXc9t_1-T7w-\_0jEY |
+action_result.data.\*.meta.pagination.next | string | | eNodjskOgjAURf-lW1lYNELdiagxTBKGyBLbpykBazpoivHfJSxvTnLO_aJX-wDFR-AMbbGDFFAj54GazJZ5b7tPvApCWnrZZrCdv6zy5Hw8XMDkN5u4VS36gvAAk3vtRuoU--loIrJovCtyEDVKiwEkFQwm475IQ7zzyJpM7A1ScfGcqxKokEzpVur5x-8P9e4xgQ |
 action_result.data.\*.meta.pagination.pageSize | numeric | | 1 |
 action_result.data.\*.meta.pagination.previous | string | | eNodjc0KgkAYAN9lrwm5Jth2q6wof1BEsehi66dslhv7uUVG7555HAZmPuRR1ICiB1GSBTUIAtdqBBJRv07dJj80p1l7ntrNtcJXi2YaB_vtJgIdX96BlWbyljCxoqzKLA93_jzstccmRycnBuEaO3kHxWUJQ3KdhC5dOsxmg3uCQiHbcauAS1ViV6ju_za_PzBDMfk |
-action_result.data.\*.meta.pagination.totalCount | numeric | | 10 |
+action_result.data.\*.meta.pagination.totalCount | numeric | | 3 |
 action_result.data.\*.meta.status | numeric | | 200 |
+action_result.summary.num_group_members | numeric | | |
 summary.total_objects | numeric | | 1 |
 summary.total_objects_successful | numeric | | 1 |
 
@@ -495,7 +478,7 @@ summary.total_objects_successful | numeric | | 1 |
 Finds a member of a specified Mimecast group
 
 Type: **investigate** <br>
-Read only: **False**
+Read only: **True**
 
 #### Action Parameters
 
@@ -516,19 +499,13 @@ action_result.parameter.type | string | | |
 action_result.parameter.id | string | `mimecast group id` | |
 action_result.data.\*.type | string | | created_manually |
 action_result.data.\*.member | string | `email` `domain` | |
-action_result.data.\*.id | string | `mimecast group id` | |
-action_result.data.\*.data.\*.accessKey | string | | mYtOL3XZCOwG96BOiFTZRmoklKVtWs5mZQAYYEWr_6Xa7gxlrzrJzV3Z0e8Cc9KdXEdky6tY2rsanORwdJZ6Kx3DDx-9pXjiLBcbw1GeCF0LdATerIyfapxaQjqlxR9eYqaihZ1XDfhgKTF8fruHwg |
-action_result.data.\*.data.\*.bindingType | string | | one_step |
-action_result.data.\*.data.\*.duration | numeric | | 43200000 |
-action_result.data.\*.data.\*.extendOnValidate | boolean | | True False |
-action_result.data.\*.data.\*.lastUserToken | string | | jkSriGTYpk1YBpV2DW9N-R7wfLj4v5YzB5SBRuBm2qLx-zwK8vkNenL9gHjF9MWlgHtFPfIdsRsRzk0Fbk0SBkGk-1Sb-pbchfzp3ZWWAyvNT2KrQe1Sx0-OFUeEk6IP |
-action_result.data.\*.data.\*.secretKey | string | | VthwKA9GqAboVncVGxusPhyMGiu8UFdty0dfduC5UvrPinDZX0Y1RZSALMSkyesLVD8GqQEnJQjmQh8zZjHxIQ== |
-action_result.data.\*.data.\*.username | string | | test@testxyz.com |
+action_result.data.\*.id | string | | |
 action_result.data.\*.domain | string | `domain` | testxyz.com |
 action_result.data.\*.emailAddress | string | `email` | test@testxyz.com |
 action_result.data.\*.internal | boolean | | True False |
 action_result.data.\*.meta.status | numeric | | 200 |
 action_result.data.\*.name | string | | |
+action_result.summary.status | string | | |
 summary.total_objects | numeric | | 1 |
 summary.total_objects_successful | numeric | | 1 |
 
@@ -537,7 +514,7 @@ summary.total_objects_successful | numeric | | 1 |
 Get emails across the Mimecast platform
 
 Type: **investigate** <br>
-Read only: **False**
+Read only: **True**
 
 Either from, to, subject, or sender_ip parameter must be filled out.
 
@@ -576,13 +553,6 @@ action_result.data.\*.to.\*.emailAddress | string | `email` | test@testxyz.com |
 action_result.data.\*.to.\*.displayableName | string | | Test name |
 action_result.data.\*.id | string | `mimecast email id` | eNpFjttKw0AURf9lXm2w00xmmiJCSawNhWpJZF6EMJeDBk1S56ZF_HcnFenr2Wevtb-RBeUNdBqt0FJuP3izf762_tO5bkc3de3uAi03VbXjX_cl9-FkiuPi8eopFW6LHwp-qNhb14Q1yTIu0Qz1YK14gdoJ521zOkLkvsK7vkQHDx6q6GM0wzPk-mFy20E7MD2Of8pbN_Zg1KindlHvS7xmOcljJpTrwt_ay72dSO0_oZ3PcXsjMZapojohAlRClhInIheQZCxli5RQTXJ8G4EBjO3GAa2mKcNZGPvo5xc8XFcV |
 action_result.data.\*.attachments | boolean | | True False |
-action_result.data.\*.data.\*.accessKey | string | | mYtOL3XZCOwG96BOiFTZRmoklKVtWs5mZQAYYEWr_6Xa7gxlrzrJzV3Z0e8Cc9KdXEdky6tY2rsanORwdJZ6Kx3DDx-9pXjiLBcbw1GeCF1aUf6FZA1-8kK8kvzJycq2vjbM4AXKcqCScz7hxxK1Qw |
-action_result.data.\*.data.\*.bindingType | string | | one_step |
-action_result.data.\*.data.\*.duration | numeric | | 43200000 |
-action_result.data.\*.data.\*.extendOnValidate | boolean | | True False |
-action_result.data.\*.data.\*.lastUserToken | string | | jkSriGTYpk1YBpV2DW9N-R7wfLj4v5YzB5SBRuBm2qLx-zwK8vkNenL9gHjF9MWlgHtFPfIdsRsRzk0Fbk0SBkGk-1Sb-pbchfzp3ZWWAyvNT2KrQe1Sx0-OFUeEk6IP |
-action_result.data.\*.data.\*.secretKey | string | | tL9e4ofDcI+6LzcrkmLhqb1SYRB8jBVYHe2yCdJb246fbQ9nQDeTKprCIX95pPqGfUTC1/Wr4LsNg3zFuFTBxQ== |
-action_result.data.\*.data.\*.username | string | | test@testxyz.com |
 action_result.data.\*.detectionLevel | string | | relaxed |
 action_result.data.\*.fromEnv.displayableName | string | `email` | Domain postMaster address |
 action_result.data.\*.fromEnv.emailAddress | string | `email` | test@testxyz.com |
@@ -593,6 +563,7 @@ action_result.data.\*.route | string | | inbound |
 action_result.data.\*.sent | string | | YYYY-MM-DDTHH:MM:SS+0000 |
 action_result.data.\*.spamScore | numeric | | 0 |
 action_result.data.\*.subject | string | | Delivery Status Notification (Delay) |
+action_result.summary.num_emails | numeric | | |
 summary.total_objects | numeric | | 1 |
 summary.total_objects_successful | numeric | | 1 |
 
@@ -601,7 +572,7 @@ summary.total_objects_successful | numeric | | 1 |
 Returns message information for a tracked email
 
 Type: **investigate** <br>
-Read only: **False**
+Read only: **True**
 
 #### Action Parameters
 
@@ -616,150 +587,12 @@ DATA PATH | TYPE | CONTAINS | EXAMPLE VALUES
 action_result.status | string | | success failure |
 action_result.message | string | | |
 action_result.parameter.id | string | `mimecast email id` | |
-action_result.data.\*.deliveredMessage.\*.deliveryMetaInfo.components.\*.extension | string | | eml |
-action_result.data.\*.deliveredMessage.\*.deliveryMetaInfo.components.\*.hash | string | `sha256` | 2a6ad7bb022e15084dcc49a028814ca8ca291e8b3f17c9fc632225d51d6268bc |
-action_result.data.\*.deliveredMessage.\*.deliveryMetaInfo.components.\*.mimeType | string | | message/rfc822-stubbed |
-action_result.data.\*.deliveredMessage.\*.deliveryMetaInfo.components.\*.name | string | | transmission.eml |
-action_result.data.\*.deliveredMessage.\*.deliveryMetaInfo.components.\*.size | numeric | | 2683 |
-action_result.data.\*.deliveredMessage.\*.deliveryMetaInfo.components.\*.type | string | | Email Transmission File |
-action_result.data.\*.deliveredMessage.\*.deliveryMetaInfo.deliveryEvent | string | | Email Delivered via Routing Rule |
-action_result.data.\*.deliveredMessage.\*.deliveryMetaInfo.emailAddress | string | `email` | test@testxyz.net |
-action_result.data.\*.deliveredMessage.\*.deliveryMetaInfo.encryptionInfo | string | | TLS |
-action_result.data.\*.deliveredMessage.\*.deliveryMetaInfo.messageExpiresIn | numeric | | 28 |
-action_result.data.\*.deliveredMessage.\*.deliveryMetaInfo.processingServer | string | | snd-mta-2.snd.mimecast.lan |
-action_result.data.\*.deliveredMessage.\*.deliveryMetaInfo.receiptAcknowledgement | string | | 250 2.0.0 OK 1550091844 o10si176516wmf.153 - gsmtp |
-action_result.data.\*.deliveredMessage.\*.deliveryMetaInfo.remoteHost | string | | ws-in-f27.1e100.net |
-action_result.data.\*.deliveredMessage.\*.deliveryMetaInfo.remoteIp | string | `ip` | 8.8.8.8 |
-action_result.data.\*.deliveredMessage.\*.deliveryMetaInfo.remoteServerGreeting | string | | 220 mx.testxyz.com ESMTP o10si176516adf.153 - gsmtp |
-action_result.data.\*.deliveredMessage.\*.deliveryMetaInfo.transmissionEnd | string | | 2019-02-13T21:04:04+0000 |
-action_result.data.\*.deliveredMessage.\*.deliveryMetaInfo.transmissionSize | numeric | | 2750 |
-action_result.data.\*.deliveredMessage.\*.deliveryMetaInfo.transmissionStart | string | | 2019-02-13T21:04:03+0000 |
-action_result.data.\*.deliveredMessage.\*.messageInfo.contentExpiration | string | | YYYY-MM-DD HH:MM:SS (22 Days) |
-action_result.data.\*.deliveredMessage.\*.messageInfo.fromEnvelope | string | `email` | test@testxyz.net |
-action_result.data.\*.deliveredMessage.\*.messageInfo.fromHeader | string | `email` | test@testxyz.net |
-action_result.data.\*.deliveredMessage.\*.messageInfo.metadataExpiration | string | | Message Expired |
-action_result.data.\*.deliveredMessage.\*.messageInfo.processed | string | | YYYY-MM-DDTHH:MM:SS+0000 |
-action_result.data.\*.deliveredMessage.\*.messageInfo.route | string | | inbound |
-action_result.data.\*.deliveredMessage.\*.messageInfo.sent | string | | YYYY-MM-DDTHH:MM:SS+0000 |
-action_result.data.\*.deliveredMessage.\*.messageInfo.subject | string | | Delivery Status Notification (Delay) |
-action_result.data.\*.deliveredMessage.\*.messageInfo.to | string | `email` | test@testxyz.net |
-action_result.data.\*.deliveredMessage.\*.messageInfo.transmissionInfo | string | | <pre> Received: from mail-qk1-f200.testxyz.com (mail-qk1-f200.testxyz.com
-[209.85.222.200]) (Using TLS) by sandbox-smtp-1.mimecast.com with ESMTP id
-snd-mta-1-\_OTU2hbdN9SvNqWmj6CtyQ-1; Mon, 22 Oct 2018 01:49:54 +0100
-Received: by mail-qk1-f200.testxyz.com with SMTP id z10-v6so2949811qkl.4
-for \<test@testxyz.com>; Sun, 21 Oct 2018 17:49:52 -0700 (PDT)
-DKIM-Signature: v=1; a=rsa-sha256; c=relaxed/relaxed;
-d=testmail.com; s=20161025;
-h=from:to:auto-submitted:subject:references:in-reply-to:message-id
-:date;
-bh=p40BSvGAbUMaz+8RbOAWepKiod/tLGkEO2PHzoEM+wg=;
-b=Iwa94go0/fyCIBtyMA6eT/xwwafTNo7oAqN3Gzd/mQ+tgVvvjV86dA7qk6+PoK5UvT
-bgXhPGwO9mgnTlus964g1RM7zZR+lUqPwiNu+dCLbgLj7wnLySac9Mruf+uVWK2yjVCL
-n7v98IPUwJ8YM3KtZ1EyVfgId6tV+mAOHLyI6r+tjsuBw49ixe/ciFpgC16lqQQgnv1k
-yFQmqcpoTjgey087FBJlhJOS4yloApQVOSoOCZu3vFIOL7+HWk5FA1DrhwJMX3GS+cNa
-cHDizNKcT53ahriflehD0v+PTUU5t1tp+v/u4+WSa81iUJuVWy12Ju8OiZevhKTNXrLQ
-bDOw==
-X-Test-DKIM-Signature: v=1; a=rsa-sha256; c=relaxed/relaxed;
-d=1e100.net; s=20161025;
-h=x-gm-message-state:from:to:auto-submitted:subject:references
-:in-reply-to:message-id:date;
-bh=p40BSvGAbUMaz+8RbOAWepKiod/tLGkEO2PHzoEM+wg=;
-b=dsAAYj6j8l4bbG1ZOIZ0oqeP4w78tKLJgmsR114mnDO86vcDrXtbQBzJus2RgnNuaU
-LIdblClCd7/KVqWRmAUexmBJJQUPQxei9xzC3viaUC8SmMpxR3IRgW5t8h1mIh8US5rN
-BJRbwFkJXW69axPls4hcaVjJX1Bv5ZEoCDzKr5vHyZSM1LSStPgVch9fOK5L0Mslk0kG
-uBT1j79veDZ/aurcu3hEQf3wdJL45dEfLmQ9upzR2PYuGeZMpXJe7ixOW1kAkUJydnks
-AaRhnxsVhg2Zftgryk1J1CNoIYstYkB8W29TReYe9qZpVbuKnihqW2q1QYxj8ZJKuoR6
-jh0g==
-X-Gm-Message-State: AGRZ1gKQJRyOODxqNWjJ7eyJKDNjsu+vILI262v6Ghnb0hPs+rGqUC8j
-lig7e5AcpOUJjW9AIBmLJ1YtZMoC6qYobE8c8/d+
-X-Test-Smtp-Source: AJdET5dsv29R3SoxJaGOxYHLcgoSXVYBLrB+2RIbX+JXkwDALJAf7uzyX6lD5BJ8GRKADLISq4ht6l++3JW+zrR1MHi4cHzwupFCKw==
-X-Received: by 2002:ac8:76d9:: with SMTP id q25-v6mr12277558qtr.35.1540169390891;
-Sun, 21 Oct 2018 17:49:50 -0700 (PDT)
-Return-Path: \<>
-Received: by 2002:ac8:76d9:: with SMTP id q25-v6mr12859955qtr.35; Sun, 21 Oct
-2018 17:49:50 -0700 (PDT)
-From: Mail Delivery Subsystem \<mailer-daemon@testmail.com>
-To: test@testxyz.com
-Auto-Submitted: auto-replied
-Subject: Delivery Status Notification (Delay)
-References: \<CAE0897Aqtq2HaSRyLNGTn=QBgKhR5Tuc+QsHt_F1WcGfmpYGgQ@mail.testxyz.com>
-In-Reply-To: \<CAE0897Aqtq2HaSRyLNGTn=QBgKhR5Tuc+QsHt_F1WcGfmpYGgQ@mail.testxyz.com>
-Message-ID: \<5bcd1eae.1c69fb81.d67aa.b4d0.GMR@mx.testxyz.com>
-Date: Sun, 21 Oct 2018 17:49:50 -0700 (PDT)
-X-MC-Unique: \_OTU2hbdN9SvNqWmj6CtyQ-1
-Content-Type: multipart/report; boundary="0000000000007011f50578c6a1a3"; report-type=delivery-status
-
---0000000000007011f50578c6a1a3
-Content-Type: multipart/related; boundary="000000000000701f470578c6a1a9"
-
---000000000000701f470578c6a1a9
-Content-Type: multipart/alternative; boundary="000000000000701f540578c6a1aa"
-
---000000000000701f540578c6a1aa
-Content-Type: text/plain; charset="UTF-8"
-X-Mimecast-Att: mailfile="11810220149550021";
-
---000000000000701f540578c6a1aa
-Content-Type: text/html; charset="UTF-8"
-X-Mimecast-Att: mailfile="11810220149550041";
-
---000000000000701f540578c6a1aa--
-
---000000000000701f470578c6a1a9
-Content-Type: image/png; name="icon.png"
-Content-Disposition: attachment; filename="icon.png"
-Content-Transfer-Encoding: base64
-Content-ID: \<icon.png>
-X-Mimecast-Att: mailfile="11810220149550061";
-
---000000000000701f470578c6a1a9
-Content-Type: image/png; name="warning_triangle.png"
-Content-Disposition: attachment; filename="warning_triangle.png"
-Content-Transfer-Encoding: base64
-Content-ID: \<warning_triangle.png>
-X-Mimecast-Att: mailfile="11810220149550081";
-
---000000000000701f470578c6a1a9--
-
---0000000000007011f50578c6a1a3
-Content-Type: message/delivery-status
-X-Mimecast-Att: mailfile="11810220149550101";
-
---0000000000007011f50578c6a1a3
-Content-Type: message/rfc822
-X-Mimecast-Att: mailfile="11810220149550161";
-
---0000000000007011f50578c6a1a3--
-</pre> |
-action_result.data.\*.deliveredMessage.\*.policyInfo.\*.inherited | boolean | | True False |
-action_result.data.\*.deliveredMessage.\*.policyInfo.\*.inheritedCustomerCode | string | | |
-action_result.data.\*.deliveredMessage.\*.policyInfo.\*.policyName | string | | Enable AV scan on release |
-action_result.data.\*.deliveredMessage.\*.policyInfo.\*.policyType | string | | AV Scan On Release |
-action_result.data.\*.deliveredMessage.\*.txInfo.actualSize | numeric | | 14468 |
-action_result.data.\*.deliveredMessage.\*.txInfo.compressedStoreSize | numeric | | 11005 |
-action_result.data.\*.deliveredMessage.\*.txInfo.deliveryType | string | | Encrypted (TLS) |
-action_result.data.\*.deliveredMessage.\*.txInfo.processEndTime | string | | YYYY-MM-DDTHH:MM:SS+0000 |
-action_result.data.\*.deliveredMessage.\*.txInfo.processStartTime | string | | YYYY-MM-DDTHH:MM:SS+0000 |
-action_result.data.\*.deliveredMessage.\*.txInfo.processingServer | string | | snd-mta-1.snd.mimecast.lan |
-action_result.data.\*.deliveredMessage.\*.txInfo.queueDetailStatus | string | | Message Hold Applied - Spam Signature policy |
-action_result.data.\*.deliveredMessage.\*.txInfo.receiptAck | string | | 250 SmtpThread-245773-1540169396482@snd-mta-1.snd.mimecast.lan Received OK |
-action_result.data.\*.deliveredMessage.\*.txInfo.remoteIp | string | `ip` | 8.8.8.8 |
-action_result.data.\*.deliveredMessage.\*.txInfo.remoteServer | string | | mail-qk1-f200.testxyz.com |
-action_result.data.\*.deliveredMessage.\*.txInfo.remoteServerGreeting | string | | EHLO mail-qk1-f200.testxyz.com |
-action_result.data.\*.deliveredMessage.\*.txInfo.remoteServerReceiptAck | string | | 250 SmtpThread-245773-1540169396482@snd-mta-1.snd.mimecast.lan Received OK |
-action_result.data.\*.deliveredMessage.\*.txInfo.returnPath | string | | \<> |
-action_result.data.\*.deliveredMessage.\*.txInfo.smtpActualSize | numeric | | 14468 |
-action_result.data.\*.deliveredMessage.\*.txInfo.smtpCompressedStoreSize | numeric | | 11005 |
-action_result.data.\*.deliveredMessage.\*.txInfo.smtpEndTime | string | | YYYY-MM-DDTHH:MM:SS+0000 |
-action_result.data.\*.deliveredMessage.\*.txInfo.smtpStartTime | string | | YYYY-MM-DDTHH:MM:SS+0000 |
-action_result.data.\*.deliveredMessage.\*.txInfo.to | string | `email` | test@testxyz.com |
-action_result.data.\*.deliveredMessage.\*.txInfo.transmissionComponents.\*.fileName | string | | bodypart.eml |
-action_result.data.\*.deliveredMessage.\*.txInfo.transmissionComponents.\*.fileType | string | | Email Body Part |
-action_result.data.\*.deliveredMessage.\*.txInfo.transmissionComponents.\*.hash | string | `sha256` | 297d84edb4d1a004121f3c427a0066c7a10412dc21e3724482af323877d07a53 |
-action_result.data.\*.deliveredMessage.\*.txInfo.transmissionComponents.\*.txSize | numeric | | 570 |
-action_result.data.\*.deliveredMessage.\*.txInfo.transmissionSize | numeric | | 14249 |
-action_result.data.\*.deliveredMessage.\*.txInfo.txEvent | string | | Email Received via Open Greylist |
-action_result.data.\*.id | string | | eNpFjl1LwzAUhv9Lbl0h6ZLGDhFGy7TIdGMbcVclH6datO3IR3GK_91Ukd2e97zP834hBzpYaA1aILKWGkOpG13wz6Oh6-dU4E1WrqrqQXzclSKMZ1uc0s3VYS79PXkqxLbib-1-XFLGhEIz1IFz8gV2Xvrg9ucTROwrvJtLtA0QoIo6zlg2Q77rJ7XrjQfbkfing_NDB1YPZmoXu8eSLHlO85hJ7dvxb-zlXk-k-p9QYzyvb4Dh1DCQCckalVDaXCeK5CrRlFNFgWVg5G0EjmBdO_RoQeKU_lcY--j7BwA7Vm8 |
+action_result.data.\*.id | string | `mimecast email id` | eNpFjl1LwzAUhv9Lbl0h6ZLGDhFGy7TIdGMbcVclH6datO3IR3GK_91Ukd2e97zP834hBzpYaA1aILKWGkOpG13wz6Oh6-dU4E1WrqrqQXzclSKMZ1uc0s3VYS79PXkqxLbib-1-XFLGhEIz1IFz8gV2Xvrg9ucTROwrvJtLtA0QoIo6zlg2Q77rJ7XrjQfbkfing_NDB1YPZmoXu8eSLHlO85hJ7dvxb-zlXk-k-p9QYzyvb4Dh1DCQCckalVDaXCeK5CrRlFNFgWVg5G0EjmBdO_RoQeKU_lcY--j7BwA7Vm8 |
+action_result.data.\*.message_details.subject | string | | |
+action_result.data.\*.message_details.sender | string | `email` | |
+action_result.data.\*.message_details.recipients | string | | |
+action_result.data.\*.message_details.status | string | | |
+action_result.data.\*.message_details.route | string | | |
 action_result.data.\*.queueInfo.attachments | boolean | | True False |
 action_result.data.\*.queueInfo.createTime | string | | 2018-10-22T00:49:54+0000 |
 action_result.data.\*.queueInfo.deferred | boolean | | True False |
@@ -789,7 +622,6 @@ action_result.data.\*.recipientInfo.messageInfo.processed | string | | YYYY-MM-D
 action_result.data.\*.recipientInfo.messageInfo.route | string | | inbound |
 action_result.data.\*.recipientInfo.messageInfo.sent | string | | YYYY-MM-DDTHH:MM:SS+0000 |
 action_result.data.\*.recipientInfo.messageInfo.subject | string | | Delivery Status Notification (Delay) |
-action_result.data.\*.recipientInfo.messageInfo.to | string | `email` | test@testxyz.net |
 action_result.data.\*.recipientInfo.messageInfo.transmissionInfo | string | | <pre> Received: from mail-qk1-f200.testxyz.com (mail-qk1-f200.testxyz.com
 [209.85.222.200]) (Using TLS) by sandbox-smtp-1.mimecast.com with ESMTP id
 snd-mta-1-\_OTU2hbdN9SvNqWmj6CtyQ-1; Mon, 22 Oct 2018 01:49:54 +0100
@@ -952,6 +784,7 @@ action_result.data.\*.spamInfo.spamProcessingDetail.verdict.description | string
 action_result.data.\*.spamInfo.spamProcessingDetail.verdict.risk | string | | low |
 action_result.data.\*.spamInfo.spamScore | numeric | | 0 |
 action_result.data.\*.status | string | | held archived |
+action_result.summary.status | string | | |
 summary.total_objects | numeric | | 1 |
 summary.total_objects_successful | numeric | | 1 |
 
@@ -960,7 +793,7 @@ summary.total_objects_successful | numeric | | 1 |
 Decodes URL that was rewritten by Mimecast for on-click protection
 
 Type: **investigate** <br>
-Read only: **False**
+Read only: **True**
 
 #### Action Parameters
 
@@ -976,15 +809,9 @@ action_result.status | string | | success failure |
 action_result.message | string | | |
 action_result.parameter.url | string | `url` | |
 action_result.data.\*.url | string | `url` | https://testxyz.com/login |
-action_result.data.\*.data.\*.accessKey | string | | mYtOL3XZCOwG96BOiFTZRmoklKVtWs5mZQAYYEWr_6Xa7gxlrzrJzV3Z0e8Cc9KdXEdky6tY2rsanORwdJZ6Kx3DDx-9pXjiLBcbw1GeCF3P7t1P9KdAjr49y9lqP46XzjFDq8SjiRfK3UVBRk4p2g |
-action_result.data.\*.data.\*.bindingType | string | | one_step |
-action_result.data.\*.data.\*.duration | numeric | | 43200000 |
-action_result.data.\*.data.\*.extendOnValidate | boolean | | True False |
-action_result.data.\*.data.\*.lastUserToken | string | | jkSriGTYpk1YBpV2DW9N-R7wfLj4v5YzB5SBRuBm2qLx-zwK8vkNenL9gHjF9MWlgHtFPfIdsRsRzk0Fbk0SBkGk-1Sb-pbchfzp3ZWWAyvNT2KrQe1Sx0-OFUeEk6IP |
-action_result.data.\*.data.\*.secretKey | string | | qsbGgmCVP9p/2mO7+xiAhODZ/hkZNJ/Td3ovl7muGyD69qgtZGkR/e26b0WkiavnOsJ1MGTOUUTImlaJ0bUxdg== |
-action_result.data.\*.data.\*.username | string | | test@testxyz.com |
 action_result.data.\*.meta.status | numeric | | 200 |
 action_result.data.\*.success | boolean | | True False |
+action_result.summary.status | string | | |
 summary.total_objects | numeric | | 1 |
 summary.total_objects_successful | numeric | | 1 |
 

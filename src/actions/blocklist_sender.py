@@ -12,33 +12,37 @@
 # See the License for the specific language governing permissions and
 # limitations under the License.
 from soar_sdk.abstract import SOARClient
-from ..app import app, Asset
-from ..app import BlocklistSenderOutput, BlocklistSenderParams, MetaOutput
+
+from ..app import (
+    Asset,
+    BlocklistSenderOutput,
+    BlocklistSenderParams,
+    StatusSummary,
+    app,
+)
 from ..consts import MIMECAST_API_PATH_SENDER_MANAGE
-from ..helper import make_rest_call
+from ..helper import first_response_row, make_rest_call, parse_output
 
 
 @app.action(
     render_as="table",
     description="Blocks a specific sender and recipient in Mimecast",
     action_type="contain",
-    read_only=False,
+    summary_type=StatusSummary,
 )
 def blocklist_sender(
     params: BlocklistSenderParams, soar: SOARClient, asset: Asset
 ) -> BlocklistSenderOutput:
-    try:
-        response = make_rest_call(
-            asset,
-            MIMECAST_API_PATH_SENDER_MANAGE,
-            method="post",
-            data={
-                "data": [{"sender": params.sender, "to": params.to, "action": "block"}]
-            },
-        )
-        soar.set_message("Status: Successful block")
-        return BlocklistSenderOutput.model_construct(
-            data=[], meta=MetaOutput.model_construct(status=200), **response["data"][0]
-        )
-    except Exception as error:
-        raise RuntimeError(str(error)) from error
+    response = make_rest_call(
+        asset,
+        MIMECAST_API_PATH_SENDER_MANAGE,
+        data={"data": [{"sender": params.sender, "to": params.to, "action": "block"}]},
+    )
+    output = parse_output(
+        BlocklistSenderOutput,
+        first_response_row(response, mutation=True),
+        mutation=True,
+    )
+    soar.set_summary(StatusSummary(status="Successful block"))
+    soar.set_message("Status: Successful block")
+    return output

@@ -12,43 +12,58 @@
 # See the License for the specific language governing permissions and
 # limitations under the License.
 from soar_sdk.abstract import SOARClient
-from ..app import app, Asset
-from ..app import GetEmailOutput, GetEmailParams
-from ..consts import (
-    MIMECAST_API_PATH_MESSAGE_GET,
-    MIMECAST_ERR_PROCESSING_RESPONSE,
-    MIMECAST_SUCC_GET_EMAIL,
+
+from ..app import (
+    Asset,
+    EmailDetailsOutput,
+    GetEmailOutput,
+    GetEmailParams,
+    StatusSummary,
+    app,
 )
-from ..helper import make_rest_call
+from ..consts import MIMECAST_API_PATH_MESSAGE_GET, MIMECAST_SUCC_GET_EMAIL
+from ..helper import first_response_row, make_rest_call, parse_output
 
 
+def _email_details(output: GetEmailOutput) -> EmailDetailsOutput:
+    queue = output.queueInfo
+    recipient = output.recipientInfo
+    message = recipient.messageInfo if recipient else None
+    transmission = recipient.txInfo if recipient else None
+    # Mimecast uses a list here, but some result variants use a single address.
+    # Preserve the source field for playbooks and format only the table column.
+    recipients = getattr(message, "to", None)
+    if isinstance(recipients, list):
+        recipients = ", ".join(
+            address for address in recipients if isinstance(address, str)
+        )
+
+    return EmailDetailsOutput(
+        subject=(queue.subject if queue else None)
+        or (message.subject if message else None),
+        sender=(queue.fromHeader if queue else None)
+        or (message.fromHeader if message else None),
+        recipients=recipients if isinstance(recipients, str) else None,
+        status=(transmission.queueDetailStatus if transmission else None)
+        or output.status,
+        route=(queue.route if queue else None) or (message.route if message else None),
+    )
+
+
+@app.action(
+    render_as="table",
+    description="Returns message information for a tracked email",
+    action_type="investigate",
+    read_only=True,
+    summary_type=StatusSummary,
+)
 def get_email(params: GetEmailParams, soar: SOARClient, asset: Asset) -> GetEmailOutput:
     response = make_rest_call(
-        asset,
-        MIMECAST_API_PATH_MESSAGE_GET,
-        method="post",
-        data={"data": [{"id": params.id}]},
+        asset, MIMECAST_API_PATH_MESSAGE_GET, data={"data": [{"id": params.id}]}
     )
-    try:
-        result = response["data"][0]
-    except (KeyError, IndexError, TypeError) as error:
-        raise RuntimeError(MIMECAST_ERR_PROCESSING_RESPONSE) from error
+    row = first_response_row(response)
+    output = parse_output(GetEmailOutput, {**row, "id": row.get("id") or params.id})
+    output.message_details = _email_details(output)
+    soar.set_summary(StatusSummary(status=MIMECAST_SUCC_GET_EMAIL))
     soar.set_message(MIMECAST_SUCC_GET_EMAIL)
-    return GetEmailOutput.model_validate(result)
-
-
-@app.view_handler(template="get_email.html")
-def render_get_email(output: list[GetEmailOutput]) -> dict:
-    return {
-        "results": [
-            {
-                "id": item.id,
-                "subject": getattr(item.queueInfo, "subject", None),
-                "sender": getattr(item.queueInfo, "fromHeader", None),
-                "recipient": getattr(item.recipientInfo.messageInfo, "to", None),
-                "status": getattr(item.recipientInfo.txInfo, "queueDetailStatus", None),
-                "route": getattr(item.queueInfo, "route", None),
-            }
-            for item in output
-        ]
-    }
+    return output

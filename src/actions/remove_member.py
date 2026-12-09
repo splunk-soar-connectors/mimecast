@@ -12,29 +12,29 @@
 # See the License for the specific language governing permissions and
 # limitations under the License.
 from soar_sdk.abstract import SOARClient
-from ..app import app, Asset
-from ..app import RemoveMemberOutput, RemoveMemberParams
+
+from ..app import Asset, RemoveMemberOutput, RemoveMemberParams, StatusSummary, app
 from ..consts import MIMECAST_API_PATH_GROUP_MEMBER_REMOVE, MIMECAST_SUCC_REMOVE_MEMBER
-from ..helper import make_rest_call
+from ..helper import first_response_row, make_rest_call, member_filter, parse_output
 
 
 @app.action(
     render_as="table",
     description="Remove a sender or domain from a Mimecast group",
     action_type="correct",
-    read_only=False,
+    summary_type=StatusSummary,
 )
 def remove_member(
     params: RemoveMemberParams, soar: SOARClient, asset: Asset
 ) -> RemoveMemberOutput:
-    member = params.member
-    member_key = "domain" if "." in member and "@" not in member else "emailAddress"
     response = make_rest_call(
         asset,
         MIMECAST_API_PATH_GROUP_MEMBER_REMOVE,
-        method="post",
-        data={"data": [{"id": params.id, member_key: member}]},
+        data={"data": [{"id": params.id, **member_filter(params.member)}]},
     )
-    result = response["data"][0]
+    output = parse_output(
+        RemoveMemberOutput, first_response_row(response, mutation=True), mutation=True
+    )
+    soar.set_summary(StatusSummary(status=MIMECAST_SUCC_REMOVE_MEMBER))
     soar.set_message(f"Status: {MIMECAST_SUCC_REMOVE_MEMBER}")
-    return RemoveMemberOutput.model_construct(**result)
+    return output

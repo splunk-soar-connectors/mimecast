@@ -12,29 +12,25 @@
 # See the License for the specific language governing permissions and
 # limitations under the License.
 from soar_sdk.abstract import SOARClient
-from ..app import app, Asset
-from ..app import UnblocklistUrlOutput, UnblocklistUrlParams
+
+from ..app import Asset, UnblocklistUrlOutput, UnblocklistUrlParams, StatusSummary, app
 from ..consts import MIMECAST_API_PATH_URL_DELETE, MIMECAST_SUCC_REMOVE_URL
-from ..helper import make_rest_call
+from ..helper import make_rest_call, parse_output
 
 
 @app.action(
     render_as="table",
     description="Removes URL from a managed URL blocklist",
     action_type="correct",
-    read_only=False,
+    summary_type=StatusSummary,
 )
 def unblocklist_url(
     params: UnblocklistUrlParams, soar: SOARClient, asset: Asset
 ) -> UnblocklistUrlOutput:
-    try:
-        response = make_rest_call(
-            asset,
-            MIMECAST_API_PATH_URL_DELETE,
-            method="post",
-            data={"data": [{"id": params.id}]},
-        )
-        soar.set_message(f"Status: {MIMECAST_SUCC_REMOVE_URL}")
-        return UnblocklistUrlOutput.model_validate(response)
-    except Exception as error:
-        raise RuntimeError(str(error)) from error
+    response = make_rest_call(
+        asset, MIMECAST_API_PATH_URL_DELETE, data={"data": [{"id": params.id}]}
+    )
+    output = parse_output(UnblocklistUrlOutput, response, mutation=True)
+    soar.set_summary(StatusSummary(status=MIMECAST_SUCC_REMOVE_URL))
+    soar.set_message(f"Status: {MIMECAST_SUCC_REMOVE_URL}")
+    return output
