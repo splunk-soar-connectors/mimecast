@@ -17,7 +17,7 @@ import re
 import uuid
 from ipaddress import ip_address
 
-import httpx
+import httpx2
 from pydantic import ValidationError
 from soar_sdk.auth import OAuthConfig, SOARAssetOAuthClient
 from soar_sdk.auth.client import (
@@ -49,7 +49,7 @@ def _get_access_token(asset, *, force_renew=False):
         grant_type="client_credentials",
     )
     try:
-        with httpx.Client(
+        with httpx2.Client(
             verify=asset.verify_server_cert, timeout=DEFAULT_TIMEOUT
         ) as client:
             oauth = SOARAssetOAuthClient(config, asset.auth_state, http_client=client)
@@ -64,7 +64,7 @@ def _get_access_token(asset, *, force_renew=False):
                     # Client-credential assets can request a new token without reauthorization.
                     pass
             return oauth.fetch_token_with_client_credentials().access_token
-    except (OAuthClientError, ValidationError, httpx.InvalidURL) as error:
+    except (OAuthClientError, ValidationError, httpx2.InvalidURL) as error:
         raise ActionFailure(
             "Could not authenticate with Mimecast. Check the asset credentials and API URL."
         ) from error
@@ -120,7 +120,7 @@ def make_rest_call(asset, endpoint, *, data, force_renew=False):
     }
     url = f"{asset.base_url.rstrip('/')}{endpoint}"
     try:
-        with httpx.Client(
+        with httpx2.Client(
             verify=asset.verify_server_cert, timeout=DEFAULT_TIMEOUT
         ) as client:
             response = client.post(url, headers=headers, json=data)
@@ -129,7 +129,7 @@ def make_rest_call(asset, endpoint, *, data, force_renew=False):
                     f"Bearer {_get_access_token(asset, force_renew=True)}"
                 )
                 response = client.post(url, headers=headers, json=data)
-    except (httpx.InvalidURL, httpx.RequestError) as error:
+    except (httpx2.InvalidURL, httpx2.RequestError) as error:
         raise ActionFailure(
             f"Could not complete the Mimecast request ({type(error).__name__})."
         ) from error
