@@ -324,8 +324,7 @@ DATA PATH | TYPE | CONTAINS | EXAMPLE VALUES
 action_result.status | string | | success failure |
 action_result.message | string | | |
 action_result.parameter.id | string | `mimecast url id` | |
-action_result.data.\*.data.\*.id | string | `mimecast url id` | |
-action_result.data.\*.meta.status | numeric | | 200 |
+action_result.data.\*.id | string | `mimecast url id` | |
 action_result.summary.status | string | | |
 summary.total_objects | numeric | | 1 |
 summary.total_objects_successful | numeric | | 1 |
@@ -350,8 +349,7 @@ DATA PATH | TYPE | CONTAINS | EXAMPLE VALUES
 action_result.status | string | | success failure |
 action_result.message | string | | |
 action_result.parameter.id | string | `mimecast url id` | |
-action_result.data.\*.data.\*.id | string | `mimecast url id` | |
-action_result.data.\*.meta.status | numeric | | 200 |
+action_result.data.\*.id | string | `mimecast url id` | |
 action_result.summary.status | string | | |
 summary.total_objects | numeric | | 1 |
 summary.total_objects_successful | numeric | | 1 |

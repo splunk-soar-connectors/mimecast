@@ -5,6 +5,5 @@
 * `get email` displays results in the native SOAR table in place of the custom email details view.
 * Fixed `run query` to convert `start` and `end` timestamps with timezone offsets to UTC before searching.
 * Fixed `list urls`, `list groups`, and `list members` to keep fetching available pages until the requested result limit is met, even when Mimecast returns a short page.
-* The connector no longer follows HTTP redirects. Configure the asset with a Mimecast API URL that responds directly.
 * `add member` and `remove member` now reject member values that are neither an email address nor a domain before calling Mimecast.
-* **Breaking change for playbooks using `unblocklist url` or `unallowlist url`.** Previously, the first item in `action_result.data` was Mimecast's `data` array. The first item is now a response object with its own `data` field. For a successful deletion with an empty Mimecast `data` array, `action_result.data` changes from `[[]]` to `[{"data": [], "meta": {"status": 200.0}, "fail": []}]`. To read the inner array, migrate from the items at `action_result.data.*` to `action_result.data.*.data`.
+* `unblocklist url` and `unallowlist url` return Mimecast's URL rows directly in `action_result.data`. When Mimecast returns no rows, the result is `[]` instead of `[[]]`. The requested URL ID is available at `action_result.parameter.id`.

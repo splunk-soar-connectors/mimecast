@@ -16,8 +16,17 @@ from unittest.mock import patch
 import pytest
 
 from src.app import app
-from src.consts import MIMECAST_API_PATH_URL_GET_ALL
-from src.models import AddMemberParams, Asset
+from src.consts import (
+    MIMECAST_API_PATH_URL_DELETE,
+    MIMECAST_API_PATH_URL_GET_ALL,
+    MIMECAST_SUCC_REMOVE_URL,
+)
+from src.models import (
+    AddMemberParams,
+    Asset,
+    UnallowlistUrlParams,
+    UnblocklistUrlParams,
+)
 
 
 @pytest.fixture
@@ -65,3 +74,47 @@ def test_registered_add_member_warns_before_retrying_unreadable_response(
 
     result = add_result.call_args.args[0]
     assert "Check the remote state before retrying." in result.get_message()
+
+
+@pytest.mark.parametrize(
+    ("action_id", "param_model"),
+    [
+        ("unblocklist_url", UnblocklistUrlParams),
+        ("unallowlist_url", UnallowlistUrlParams),
+    ],
+)
+@pytest.mark.parametrize(
+    ("response_data", "expected_rows"),
+    [
+        ([], []),
+        (None, []),
+        (
+            [{"id": "url-1", "extra": "value"}, {"id": "url-2"}],
+            [{"id": "url-1", "extra": "value"}, {"id": "url-2"}],
+        ),
+    ],
+)
+def test_registered_url_removal_returns_rows_directly(
+    mimecast_asset, action_id, param_model, response_data, expected_rows
+):
+    action = app.actions_manager.get_action(action_id)
+    assert action is not None
+
+    with (
+        patch(
+            "src.actions.unblocklist_url.make_rest_call",
+            return_value={"data": response_data, "meta": {"status": 200}, "fail": []},
+        ) as request,
+        patch.object(app.actions_manager, "add_result") as add_result,
+    ):
+        assert action(param_model(id="url-1"), asset=mimecast_asset)
+
+    request.assert_called_once_with(
+        mimecast_asset, MIMECAST_API_PATH_URL_DELETE, data={"data": [{"id": "url-1"}]}
+    )
+    add_result.assert_called_once()
+    result = add_result.call_args.args[0]
+    assert result.get_param() == {"id": "url-1"}
+    assert result.get_data() == expected_rows
+    assert result.get_summary() == {"status": MIMECAST_SUCC_REMOVE_URL}
+    assert result.get_message() == f"Status: {MIMECAST_SUCC_REMOVE_URL}"

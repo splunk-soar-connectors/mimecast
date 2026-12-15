@@ -12,19 +12,39 @@
 # See the License for the specific language governing permissions and
 # limitations under the License.
 from soar_sdk.abstract import SOARClient
+from soar_sdk.exceptions import ActionFailure
 
-from ..models import Asset, UnblocklistUrlOutput, UnblocklistUrlParams, StatusSummary
 from ..consts import MIMECAST_API_PATH_URL_DELETE, MIMECAST_SUCC_REMOVE_URL
-from ..helper import make_rest_call, parse_write_response
+from ..helper import make_rest_call, parse_output, response_rows
+from ..models import Asset, RemovedUrlOutput, StatusSummary, UnblocklistUrlParams
 
 
 def unblocklist_url(
     params: UnblocklistUrlParams, soar: SOARClient, asset: Asset
-) -> UnblocklistUrlOutput:
+) -> list[RemovedUrlOutput]:
+    return remove_managed_url(params.id, soar, asset)
+
+
+def remove_managed_url(
+    url_id: str, soar: SOARClient, asset: Asset
+) -> list[RemovedUrlOutput]:
+    """Remove a URL from either managed list and return the rows from Mimecast."""
     response = make_rest_call(
-        asset, MIMECAST_API_PATH_URL_DELETE, data={"data": [{"id": params.id}]}
+        asset, MIMECAST_API_PATH_URL_DELETE, data={"data": [{"id": url_id}]}
     )
-    output = parse_write_response(UnblocklistUrlOutput, response)
+    rows = response.get("data")
+    try:
+        output = (
+            []
+            if rows is None
+            else [parse_output(RemovedUrlOutput, row) for row in response_rows(rows)]
+        )
+    except ActionFailure as error:
+        raise ActionFailure(
+            "Mimecast acknowledged the request, but the result could not be read. "
+            "Check the remote state before retrying."
+        ) from error
+
     soar.set_summary(StatusSummary(status=MIMECAST_SUCC_REMOVE_URL))
     soar.set_message(f"Status: {MIMECAST_SUCC_REMOVE_URL}")
     return output

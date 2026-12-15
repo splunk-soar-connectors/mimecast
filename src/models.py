@@ -312,18 +312,8 @@ class UnblocklistUrlParams(Params):
     )
 
 
-class UnblocklistUrlDataOutput(MimecastOutput):
+class RemovedUrlOutput(MimecastOutput):
     id: str = OutputField(cef_types=["mimecast url id"])
-
-
-class UnblocklistUrlOutput(MimecastOutput):
-    data: list[UnblocklistUrlDataOutput] | None
-    meta: MetaOutput | None
-
-
-class UnallowlistUrlOutput(MimecastOutput):
-    data: list[UnblocklistUrlDataOutput] | None
-    meta: MetaOutput | None
 
 
 class UnallowlistUrlParams(Params):
