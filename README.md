@@ -548,15 +548,15 @@ action_result.parameter.to | string | `email` `domain` | |
 action_result.data.\*.status | string | | held archived |
 action_result.data.\*.fromHdr.emailAddress | string | `email` | test@testxyz.com |
 action_result.data.\*.fromHdr.displayableName | string | `email` | Domain postMaster address |
+action_result.data.\*.info | string | | Message Hold Applied - Spam Signature policy Indexed and archived |
+action_result.data.\*.fromEnv.displayableName | string | `email` | Domain postMaster address |
+action_result.data.\*.fromEnv.emailAddress | string | `email` | test@testxyz.com |
 action_result.data.\*.senderIP | string | `ip` | 8.8.8.8 |
 action_result.data.\*.to.\*.emailAddress | string | `email` | test@testxyz.com |
 action_result.data.\*.to.\*.displayableName | string | | Test name |
 action_result.data.\*.id | string | `mimecast email id` | eNpFjttKw0AURf9lXm2w00xmmiJCSawNhWpJZF6EMJeDBk1S56ZF_HcnFenr2Wevtb-RBeUNdBqt0FJuP3izf762_tO5bkc3de3uAi03VbXjX_cl9-FkiuPi8eopFW6LHwp-qNhb14Q1yTIu0Qz1YK14gdoJ521zOkLkvsK7vkQHDx6q6GM0wzPk-mFy20E7MD2Of8pbN_Zg1KindlHvS7xmOcljJpTrwt_ay72dSO0_oZ3PcXsjMZapojohAlRClhInIheQZCxli5RQTXJ8G4EBjO3GAa2mKcNZGPvo5xc8XFcV |
 action_result.data.\*.attachments | boolean | | True False |
 action_result.data.\*.detectionLevel | string | | relaxed |
-action_result.data.\*.fromEnv.displayableName | string | `email` | Domain postMaster address |
-action_result.data.\*.fromEnv.emailAddress | string | `email` | test@testxyz.com |
-action_result.data.\*.info | string | | Message Hold Applied - Spam Signature policy Indexed and archived |
 action_result.data.\*.meta.status | numeric | | 200 |
 action_result.data.\*.received | string | | YYYY-MM-DDTHH:MM:SS+0000 |
 action_result.data.\*.route | string | | inbound |

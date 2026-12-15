@@ -590,6 +590,15 @@ class ToOutput(MimecastOutput):
 class RunQueryOutput(MimecastOutput):
     status: str | None = OutputField(cef_types=[], example_values=["held", "archived"])
     fromHdr: FromhdrOutput | None
+    info: str | None = OutputField(
+        column_name="Email Status",
+        cef_types=[],
+        example_values=[
+            "Message Hold Applied - Spam Signature policy",
+            "Indexed and archived",
+        ],
+    )
+    fromEnv: FromenvOutput | None
     senderIP: str | None = OutputField(
         column_name="Sender IP", cef_types=["ip"], example_values=["8.8.8.8"]
     )
@@ -603,15 +612,6 @@ class RunQueryOutput(MimecastOutput):
     )
     attachments: bool | None = OutputField(cef_types=[])
     detectionLevel: str | None = OutputField(cef_types=[], example_values=["relaxed"])
-    fromEnv: FromenvOutput | None
-    info: str | None = OutputField(
-        column_name="Email Status",
-        cef_types=[],
-        example_values=[
-            "Message Hold Applied - Spam Signature policy",
-            "Indexed and archived",
-        ],
-    )
     meta: MetaOutput | None
     received: str | None = OutputField(
         cef_types=[], example_values=["YYYY-MM-DDTHH:MM:SS+0000"]
