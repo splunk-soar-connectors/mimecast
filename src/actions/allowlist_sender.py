@@ -13,23 +13,16 @@
 # limitations under the License.
 from soar_sdk.abstract import SOARClient
 
-from ..app import (
+from ..models import (
     Asset,
     AllowlistSenderOutput,
     AllowlistSenderParams,
     StatusSummary,
-    app,
 )
 from ..consts import MIMECAST_API_PATH_SENDER_MANAGE
-from ..helper import first_response_row, make_rest_call, parse_output
+from ..helper import make_rest_call, parse_write_response
 
 
-@app.action(
-    render_as="table",
-    description="Allows a specific sender and recipient in Mimecast",
-    action_type="contain",
-    summary_type=StatusSummary,
-)
 def allowlist_sender(
     params: AllowlistSenderParams, soar: SOARClient, asset: Asset
 ) -> AllowlistSenderOutput:
@@ -38,11 +31,7 @@ def allowlist_sender(
         MIMECAST_API_PATH_SENDER_MANAGE,
         data={"data": [{"sender": params.sender, "to": params.to, "action": "permit"}]},
     )
-    output = parse_output(
-        AllowlistSenderOutput,
-        first_response_row(response, mutation=True),
-        mutation=True,
-    )
+    output = parse_write_response(AllowlistSenderOutput, response, first_row=True)
     soar.set_summary(StatusSummary(status="Successful permit"))
     soar.set_message("Status: Successful permit")
     return output

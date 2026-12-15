@@ -13,19 +13,11 @@
 # limitations under the License.
 from soar_sdk.abstract import SOARClient
 
-from ..app import Asset, GroupCountSummary, ListGroupsOutput, ListGroupsParams, app
+from ..models import Asset, GroupCountSummary, ListGroupsOutput, ListGroupsParams
 from ..consts import MIMECAST_API_PATH_GROUP_LIST
 from ..helper import paginate, parse_output, validate_integer
 
 
-@app.action(
-    render_as="table",
-    description="Lists all Mimecast groups matching the requested search criteria",
-    action_type="investigate",
-    read_only=True,
-    summary_type=GroupCountSummary,
-    verbose="The page_size parameter limits the total number of groups returned.",
-)
 def list_groups(
     params: ListGroupsParams, soar: SOARClient, asset: Asset
 ) -> ListGroupsOutput:

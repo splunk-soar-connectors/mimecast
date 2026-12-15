@@ -13,13 +13,12 @@
 # limitations under the License.
 from soar_sdk.abstract import SOARClient
 
-from ..app import (
+from ..models import (
     Asset,
     EmailDetailsOutput,
     GetEmailOutput,
     GetEmailParams,
     StatusSummary,
-    app,
 )
 from ..consts import MIMECAST_API_PATH_MESSAGE_GET, MIMECAST_SUCC_GET_EMAIL
 from ..helper import first_response_row, make_rest_call, parse_output
@@ -50,13 +49,6 @@ def _email_details(output: GetEmailOutput) -> EmailDetailsOutput:
     )
 
 
-@app.action(
-    render_as="table",
-    description="Returns message information for a tracked email",
-    action_type="investigate",
-    read_only=True,
-    summary_type=StatusSummary,
-)
 def get_email(params: GetEmailParams, soar: SOARClient, asset: Asset) -> GetEmailOutput:
     response = make_rest_call(
         asset, MIMECAST_API_PATH_MESSAGE_GET, data={"data": [{"id": params.id}]}

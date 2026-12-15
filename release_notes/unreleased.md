@@ -1,9 +1,9 @@
 **Unreleased**
 
 * Migrated the Mimecast connector to the Splunk SOAR SDK. This version requires Splunk SOAR 7.0.0 or later. The package targets Python 3.13 and 3.15.
-* The `get email` action now uses the native SOAR table. It accepts message details with omitted sections and preserves the vendor's delivery and recipient fields.
-* `run query` and `find member` return an empty data list on a successful search with no matches. Their count or match status remains available in the action summary.
-* `run query` preserves the instant in offset timestamps and treats timestamps without a timezone as UTC. List actions use the number of rows returned to enforce result limits.
-* Test connectivity requests a fresh OAuth token. Actions report API errors without a traceback. The configured Mimecast API URL must respond directly without an HTTP redirect.
-* `add member` and `remove member` validate that the member is an email address or domain before calling Mimecast.
-* `unblocklist url` and `unallowlist url` now return a result object containing the API response. Playbooks reading the former nested result list should use the `action_result.data.*.data` path. The requested URL ID remains at `action_result.parameter.id`.
+* `get email` displays results in the native SOAR table in place of the custom email details view.
+* Fixed `run query` to convert `start` and `end` timestamps with timezone offsets to UTC before searching.
+* Fixed `list urls`, `list groups`, and `list members` to keep fetching available pages until the requested result limit is met, even when Mimecast returns a short page.
+* The connector no longer follows HTTP redirects. Configure the asset with a Mimecast API URL that responds directly.
+* `add member` and `remove member` now reject member values that are neither an email address nor a domain before calling Mimecast.
+* **Breaking change for playbooks using `unblocklist url` or `unallowlist url`.** Previously, the first item in `action_result.data` was Mimecast's `data` array. The first item is now a response object with its own `data` field. For a successful deletion with an empty Mimecast `data` array, `action_result.data` changes from `[[]]` to `[{"data": [], "meta": {"status": 200.0}, "fail": []}]`. To read the inner array, migrate from the items at `action_result.data.*` to `action_result.data.*.data`.

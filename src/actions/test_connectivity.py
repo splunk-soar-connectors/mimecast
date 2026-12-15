@@ -11,13 +11,12 @@
 # WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
 # See the License for the specific language governing permissions and
 # limitations under the License.
-from ..app import Asset, app
+from ..models import Asset
 from ..consts import MIMECAST_API_PATH_URL_GET_ALL
 from ..helper import make_rest_call
 
 
-@app.test_connectivity()
-def test_connectivity(asset: Asset) -> None:
+def run_test_connectivity(asset: Asset) -> None:
     """Verify OAuth credentials and access to the Mimecast API."""
     make_rest_call(
         asset, MIMECAST_API_PATH_URL_GET_ALL, data={"data": []}, force_renew=True

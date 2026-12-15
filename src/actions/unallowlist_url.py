@@ -13,24 +13,18 @@
 # limitations under the License.
 from soar_sdk.abstract import SOARClient
 
-from ..app import Asset, UnallowlistUrlOutput, UnallowlistUrlParams, StatusSummary, app
+from ..models import Asset, UnallowlistUrlOutput, UnallowlistUrlParams, StatusSummary
 from ..consts import MIMECAST_API_PATH_URL_DELETE, MIMECAST_SUCC_REMOVE_URL
-from ..helper import make_rest_call, parse_output
+from ..helper import make_rest_call, parse_write_response
 
 
-@app.action(
-    render_as="table",
-    description="Removes URL from a managed URL allowlist",
-    action_type="correct",
-    summary_type=StatusSummary,
-)
 def unallowlist_url(
     params: UnallowlistUrlParams, soar: SOARClient, asset: Asset
 ) -> UnallowlistUrlOutput:
     response = make_rest_call(
         asset, MIMECAST_API_PATH_URL_DELETE, data={"data": [{"id": params.id}]}
     )
-    output = parse_output(UnallowlistUrlOutput, response, mutation=True)
+    output = parse_write_response(UnallowlistUrlOutput, response)
     soar.set_summary(StatusSummary(status=MIMECAST_SUCC_REMOVE_URL))
     soar.set_message(f"Status: {MIMECAST_SUCC_REMOVE_URL}")
     return output

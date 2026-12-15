@@ -14,7 +14,7 @@
 from soar_sdk.abstract import SOARClient
 from soar_sdk.exceptions import ActionFailure
 
-from ..app import Asset, FindMemberOutput, FindMemberParams, StatusSummary, app
+from ..models import Asset, FindMemberOutput, FindMemberParams, StatusSummary
 from ..consts import (
     DEFAULT_MAX_PAGES,
     DEFAULT_MAX_RESULTS,
@@ -25,13 +25,6 @@ from ..consts import (
 from ..helper import make_rest_call, next_page_token, parse_output, response_rows
 
 
-@app.action(
-    render_as="table",
-    description="Finds a member of a specified Mimecast group",
-    action_type="investigate",
-    read_only=True,
-    summary_type=StatusSummary,
-)
 def find_member(
     params: FindMemberParams, soar: SOARClient, asset: Asset
 ) -> list[FindMemberOutput]:

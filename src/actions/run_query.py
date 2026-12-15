@@ -17,19 +17,11 @@ from dateutil import parser
 from soar_sdk.abstract import SOARClient
 from soar_sdk.exceptions import ActionFailure
 
-from ..app import Asset, EmailCountSummary, RunQueryOutput, RunQueryParams, app
+from ..models import Asset, EmailCountSummary, RunQueryOutput, RunQueryParams
 from ..consts import MIMECAST_API_PATH_MESSAGE_SEARCH, MIMECAST_ERR_TIMESTAMP_INVALID
 from ..helper import first_response_row, make_rest_call, parse_output, response_rows
 
 
-@app.action(
-    render_as="table",
-    description="Get emails across the Mimecast platform",
-    action_type="investigate",
-    read_only=True,
-    summary_type=EmailCountSummary,
-    verbose="Either from, to, subject, or sender_ip parameter must be filled out.",
-)
 def run_query(
     params: RunQueryParams, soar: SOARClient, asset: Asset
 ) -> list[RunQueryOutput]:

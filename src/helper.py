@@ -143,29 +143,32 @@ def response_rows(value):
     return value
 
 
-def _invalid_output_message(mutation):
-    if mutation:
-        return (
-            "Mimecast acknowledged the request, but the result could not be read. "
-            "Check the remote state before retrying."
-        )
-    return MIMECAST_ERR_PROCESSING_RESPONSE
-
-
-def parse_output(model, data, *, mutation=False):
+def parse_output(model, data):
     """Report unexpected response fields without exposing their values in errors."""
     try:
         return model.model_validate(data)
     except ValidationError as error:
-        raise ActionFailure(_invalid_output_message(mutation)) from error
+        raise ActionFailure(MIMECAST_ERR_PROCESSING_RESPONSE) from error
 
 
-def first_response_row(response, *, mutation=False):
+def first_response_row(response):
     """Extract the first row from an endpoint that should return one."""
     rows = response.get("data")
     if not isinstance(rows, list) or not rows or not isinstance(rows[0], dict):
-        raise ActionFailure(_invalid_output_message(mutation))
+        raise ActionFailure(MIMECAST_ERR_PROCESSING_RESPONSE)
     return rows[0]
+
+
+def parse_write_response(model, response, *, first_row=False):
+    """Parse an acknowledged write and tell callers to verify it if parsing fails."""
+    try:
+        data = first_response_row(response) if first_row else response
+        return parse_output(model, data)
+    except ActionFailure as error:
+        raise ActionFailure(
+            "Mimecast acknowledged the request, but the result could not be read. "
+            "Check the remote state before retrying."
+        ) from error
 
 
 def next_page_token(response):

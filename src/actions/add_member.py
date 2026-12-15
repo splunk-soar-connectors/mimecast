@@ -13,17 +13,11 @@
 # limitations under the License.
 from soar_sdk.abstract import SOARClient
 
-from ..app import Asset, AddMemberOutput, AddMemberParams, StatusSummary, app
+from ..models import Asset, AddMemberOutput, AddMemberParams, StatusSummary
 from ..consts import MIMECAST_API_PATH_GROUP_MEMBER_ADD, MIMECAST_SUCC_ADD_MEMBER
-from ..helper import first_response_row, make_rest_call, member_filter, parse_output
+from ..helper import make_rest_call, member_filter, parse_write_response
 
 
-@app.action(
-    render_as="table",
-    description="Add a sender or domain to a Mimecast group",
-    action_type="contain",
-    summary_type=StatusSummary,
-)
 def add_member(
     params: AddMemberParams, soar: SOARClient, asset: Asset
 ) -> AddMemberOutput:
@@ -32,9 +26,7 @@ def add_member(
         MIMECAST_API_PATH_GROUP_MEMBER_ADD,
         data={"data": [{"id": params.id, **member_filter(params.member)}]},
     )
-    output = parse_output(
-        AddMemberOutput, first_response_row(response, mutation=True), mutation=True
-    )
+    output = parse_write_response(AddMemberOutput, response, first_row=True)
     soar.set_summary(StatusSummary(status=MIMECAST_SUCC_ADD_MEMBER))
     soar.set_message(f"Status: {MIMECAST_SUCC_ADD_MEMBER}")
     return output

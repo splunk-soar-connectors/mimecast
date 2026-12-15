@@ -13,17 +13,11 @@
 # limitations under the License.
 from soar_sdk.abstract import SOARClient
 
-from ..app import Asset, BlocklistUrlOutput, BlocklistUrlParams, StatusSummary, app
+from ..models import Asset, BlocklistUrlOutput, BlocklistUrlParams, StatusSummary
 from ..consts import MIMECAST_API_PATH_URL_CREATE, MIMECAST_SUCC_BLOCK_URL
-from ..helper import first_response_row, make_rest_call, parse_output
+from ..helper import make_rest_call, parse_write_response
 
 
-@app.action(
-    render_as="table",
-    description="Adds URL to a managed URL blocklist",
-    action_type="contain",
-    summary_type=StatusSummary,
-)
 def blocklist_url(
     params: BlocklistUrlParams, soar: SOARClient, asset: Asset
 ) -> BlocklistUrlOutput:
@@ -39,9 +33,7 @@ def blocklist_url(
         ]
     }
     response = make_rest_call(asset, MIMECAST_API_PATH_URL_CREATE, data=payload)
-    output = parse_output(
-        BlocklistUrlOutput, first_response_row(response, mutation=True), mutation=True
-    )
+    output = parse_write_response(BlocklistUrlOutput, response, first_row=True)
     soar.set_summary(StatusSummary(status=MIMECAST_SUCC_BLOCK_URL))
     soar.set_message(f"Status: {MIMECAST_SUCC_BLOCK_URL}")
     return output

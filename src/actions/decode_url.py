@@ -13,18 +13,11 @@
 # limitations under the License.
 from soar_sdk.abstract import SOARClient
 
-from ..app import Asset, DecodeUrlOutput, DecodeUrlParams, StatusSummary, app
+from ..models import Asset, DecodeUrlOutput, DecodeUrlParams, StatusSummary
 from ..consts import MIMECAST_API_PATH_URL_DECODE, MIMECAST_SUCC_DECODE_URL
 from ..helper import first_response_row, make_rest_call, parse_output
 
 
-@app.action(
-    render_as="table",
-    description="Decodes URL that was rewritten by Mimecast for on-click protection",
-    action_type="investigate",
-    read_only=True,
-    summary_type=StatusSummary,
-)
 def decode_url(
     params: DecodeUrlParams, soar: SOARClient, asset: Asset
 ) -> DecodeUrlOutput:

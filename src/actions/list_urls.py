@@ -13,18 +13,11 @@
 # limitations under the License.
 from soar_sdk.abstract import SOARClient
 
-from ..app import Asset, ListUrlsOutput, ListUrlsParams, UrlCountSummary, app
+from ..models import Asset, ListUrlsOutput, ListUrlsParams, UrlCountSummary
 from ..consts import MIMECAST_API_PATH_URL_GET_ALL
 from ..helper import paginate, parse_output, validate_integer
 
 
-@app.action(
-    render_as="table",
-    description="Lists all managed URLs from the black/white list",
-    action_type="investigate",
-    read_only=True,
-    summary_type=UrlCountSummary,
-)
 def list_urls(
     params: ListUrlsParams, soar: SOARClient, asset: Asset
 ) -> list[ListUrlsOutput]:

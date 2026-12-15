@@ -13,17 +13,11 @@
 # limitations under the License.
 from soar_sdk.abstract import SOARClient
 
-from ..app import Asset, RemoveMemberOutput, RemoveMemberParams, StatusSummary, app
+from ..models import Asset, RemoveMemberOutput, RemoveMemberParams, StatusSummary
 from ..consts import MIMECAST_API_PATH_GROUP_MEMBER_REMOVE, MIMECAST_SUCC_REMOVE_MEMBER
-from ..helper import first_response_row, make_rest_call, member_filter, parse_output
+from ..helper import make_rest_call, member_filter, parse_write_response
 
 
-@app.action(
-    render_as="table",
-    description="Remove a sender or domain from a Mimecast group",
-    action_type="correct",
-    summary_type=StatusSummary,
-)
 def remove_member(
     params: RemoveMemberParams, soar: SOARClient, asset: Asset
 ) -> RemoveMemberOutput:
@@ -32,9 +26,7 @@ def remove_member(
         MIMECAST_API_PATH_GROUP_MEMBER_REMOVE,
         data={"data": [{"id": params.id, **member_filter(params.member)}]},
     )
-    output = parse_output(
-        RemoveMemberOutput, first_response_row(response, mutation=True), mutation=True
-    )
+    output = parse_write_response(RemoveMemberOutput, response, first_row=True)
     soar.set_summary(StatusSummary(status=MIMECAST_SUCC_REMOVE_MEMBER))
     soar.set_message(f"Status: {MIMECAST_SUCC_REMOVE_MEMBER}")
     return output
