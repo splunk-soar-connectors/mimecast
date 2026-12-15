@@ -33,6 +33,7 @@ from .get_email import get_email
 from .list_groups import list_groups
 from .list_members import list_members
 from .list_urls import list_urls
+from .make_request import make_request
 from .remove_member import remove_member
 from .run_query import run_query
 from .test_connectivity import run_test_connectivity
@@ -158,3 +159,4 @@ def register_actions(app: App) -> None:
         summary_type=StatusSummary,
     )
     app.test_connectivity()(run_test_connectivity)
+    app.make_request()(make_request)

@@ -110,29 +110,51 @@ def _process_response(response):
     return payload
 
 
-def make_rest_call(asset, endpoint, *, data, force_renew=False):
-    """POST to a Mimecast endpoint and retry once if its bearer token is rejected."""
+def request_mimecast(
+    asset,
+    method,
+    endpoint,
+    *,
+    headers=None,
+    timeout=DEFAULT_TIMEOUT,
+    force_renew=False,
+    **request_options,
+):
+    """Send an authenticated request and retry once if the bearer token is rejected."""
     token = _get_access_token(asset, force_renew=force_renew)
-    headers = {
-        "Authorization": f"Bearer {token}",
-        "Content-Type": "application/json",
-        "x-request-id": str(uuid.uuid4()),
-    }
+    headers = httpx2.Headers(headers)
+    headers["Authorization"] = f"Bearer {token}"
+    headers["x-request-id"] = str(uuid.uuid4())
     url = f"{asset.base_url.rstrip('/')}{endpoint}"
     try:
         with httpx2.Client(
-            verify=asset.verify_server_cert, timeout=DEFAULT_TIMEOUT
+            verify=asset.verify_server_cert, timeout=timeout, follow_redirects=False
         ) as client:
-            response = client.post(url, headers=headers, json=data)
+            response = client.request(method, url, headers=headers, **request_options)
             if response.status_code == 401:
                 headers["Authorization"] = (
                     f"Bearer {_get_access_token(asset, force_renew=True)}"
                 )
-                response = client.post(url, headers=headers, json=data)
+                response = client.request(
+                    method, url, headers=headers, **request_options
+                )
     except (httpx2.InvalidURL, httpx2.RequestError) as error:
         raise ActionFailure(
             f"Could not complete the Mimecast request ({type(error).__name__})."
         ) from error
+    return response
+
+
+def make_rest_call(asset, endpoint, *, data, force_renew=False):
+    """POST a JSON request and validate the Mimecast response envelope."""
+    response = request_mimecast(
+        asset,
+        "POST",
+        endpoint,
+        headers={"Content-Type": "application/json"},
+        force_renew=force_renew,
+        json=data,
+    )
     return _process_response(response)
 
 
