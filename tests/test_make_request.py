@@ -16,10 +16,10 @@ from unittest.mock import call, patch
 
 import httpx2
 import pytest
+from soar_sdk.params import MakeRequestParams
 
-from src.actions.make_request import MimecastMakeRequestParams
 from src.app import app
-from src.models import Asset
+from src.asset import Asset
 
 
 @pytest.fixture
@@ -34,7 +34,7 @@ def mimecast_asset():
 def _invoke(asset, **overrides):
     action = app.actions_manager.get_action("make_request")
     assert action is not None
-    params = MimecastMakeRequestParams(
+    params = MakeRequestParams(
         **{"http_method": "GET", "endpoint": "/api/directory/find-groups", **overrides}
     )
     with patch.object(app.actions_manager, "add_result") as add_result:
@@ -76,6 +76,7 @@ def test_make_request_uses_asset_auth_and_retries_one_unauthorized_response(
             headers='{"X-Fixture": "present"}',
             body='{"data": []}',
             timeout=12,
+            verify_ssl=False,
         )
 
     assert success

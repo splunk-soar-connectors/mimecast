@@ -12,10 +12,27 @@
 # See the License for the specific language governing permissions and
 # limitations under the License.
 from soar_sdk.abstract import SOARClient
+from soar_sdk.action_results import OutputField
+from soar_sdk.params import Param, Params
 
-from ..models import Asset, DecodeUrlOutput, DecodeUrlParams, StatusSummary
+from ..asset import Asset
 from ..consts import MIMECAST_API_PATH_URL_DECODE, MIMECAST_SUCC_DECODE_URL
-from ..helper import first_response_row, make_rest_call, parse_output
+from ..helper import first_response_row, make_rest_call
+from ..models import MetaOutput, MimecastOutput, StatusSummary
+
+
+class DecodeUrlParams(Params):
+    url: str = Param(description="URL to decode", primary=True, cef_types=["url"])
+
+
+class DecodeUrlOutput(MimecastOutput):
+    url: str | None = OutputField(
+        column_name="Decoded URL",
+        cef_types=["url"],
+        example_values=["https://testxyz.com/login"],
+    )
+    meta: MetaOutput | None
+    success: bool | None = OutputField(cef_types=[])
 
 
 def decode_url(
@@ -24,7 +41,7 @@ def decode_url(
     response = make_rest_call(
         asset, MIMECAST_API_PATH_URL_DECODE, data={"data": [{"url": params.url}]}
     )
-    output = parse_output(DecodeUrlOutput, first_response_row(response))
+    output = DecodeUrlOutput(**first_response_row(response))
     soar.set_summary(StatusSummary(status=MIMECAST_SUCC_DECODE_URL))
     soar.set_message(f"Status: {MIMECAST_SUCC_DECODE_URL}")
     return output

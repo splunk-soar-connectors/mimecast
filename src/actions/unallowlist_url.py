@@ -12,9 +12,20 @@
 # See the License for the specific language governing permissions and
 # limitations under the License.
 from soar_sdk.abstract import SOARClient
+from soar_sdk.params import Param, Params
 
-from ..models import Asset, RemovedUrlOutput, UnallowlistUrlParams
+from ..asset import Asset
+from ..models import RemovedUrlOutput
 from .unblocklist_url import remove_managed_url
+
+
+class UnallowlistUrlParams(Params):
+    id: str = Param(
+        description="URL ID to remove from the allowlist",
+        column_name="Mimecast URL ID",
+        primary=True,
+        cef_types=["mimecast url id"],
+    )
 
 
 def unallowlist_url(

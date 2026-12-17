@@ -11,15 +11,6 @@
 # the License is distributed on an "AS IS" BASIS, WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND,
 # either express or implied. See the License for the specific language governing permissions
 # and limitations under the License.
-MIMECAST_ERR_INVALID_INT = (
-    "Please provide a valid integer value in the '{key}' parameter"
-)
-MIMECAST_ERR_NEGATIVE_AND_ZERO_INT = (
-    "Please provide a valid non-zero positive integer value in the '{key}' parameter"
-)
-MIMECAST_ERR_NEGATIVE_INT = (
-    "Please provide a valid non-negative integer value in the '{key}' parameter"
-)
 DEFAULT_MAX_RESULTS = 100
 DEFAULT_MAX_PAGES = 1000
 DEFAULT_TIMEOUT = 30

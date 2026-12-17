@@ -13,18 +13,16 @@
 # limitations under the License.
 import json
 import re
-from typing import ClassVar
 from urllib.parse import unquote, urlsplit
 
 import httpx2
 from soar_sdk.action_results import MakeRequestOutput
 from soar_sdk.exceptions import ActionFailure
-from soar_sdk.params import MakeRequestParams, Param
+from soar_sdk.params import MakeRequestParams
 
+from ..asset import Asset
 from ..consts import DEFAULT_TIMEOUT
 from ..helper import request_mimecast
-from ..models import Asset
-
 
 HTTP_METHODS = ["GET", "POST", "PUT", "DELETE", "PATCH", "HEAD", "OPTIONS"]
 PROTECTED_HEADERS = {
@@ -41,23 +39,6 @@ HEADER_NAME = re.compile(r"[!#$%&'*+.^_`|~0-9a-zA-Z-]+")
 INVALID_ENDPOINT = (
     "Provide a relative Mimecast API endpoint, such as /api/directory/find-groups."
 )
-
-
-class MimecastMakeRequestParams(MakeRequestParams):
-    http_method: str = Param(
-        description="HTTP method to send to Mimecast.", value_list=HTTP_METHODS
-    )
-    endpoint: str = Param(
-        description="Relative Mimecast API endpoint, such as /api/directory/find-groups."
-    )
-    body: str | None = Param(
-        description="Request body. JSON is expected unless a different Content-Type header is set."
-    )
-    timeout: int | None = Param(
-        description="Request timeout in seconds. Defaults to 30 seconds."
-    )
-    # Certificate verification is controlled by the asset.
-    verify_ssl: ClassVar[bool] = True
 
 
 def _validate_base_url(value):
@@ -150,8 +131,8 @@ def _get_query(endpoint_query, value):
     return query
 
 
-def make_request(params: MimecastMakeRequestParams, asset: Asset) -> MakeRequestOutput:
-    """Make a request to a Mimecast API endpoint using the configured asset."""
+def make_request(params: MakeRequestParams, asset: Asset) -> MakeRequestOutput:
+    """Make a request to a relative Mimecast API endpoint using the asset's TLS settings."""
     _validate_base_url(asset.base_url)
     endpoint, endpoint_query = _get_endpoint(params.endpoint)
     method = params.http_method.strip().upper()

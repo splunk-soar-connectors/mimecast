@@ -13,10 +13,21 @@
 # limitations under the License.
 from soar_sdk.abstract import SOARClient
 from soar_sdk.exceptions import ActionFailure
+from soar_sdk.params import Param, Params
 
+from ..asset import Asset
 from ..consts import MIMECAST_API_PATH_URL_DELETE, MIMECAST_SUCC_REMOVE_URL
-from ..helper import make_rest_call, parse_output, response_rows
-from ..models import Asset, RemovedUrlOutput, StatusSummary, UnblocklistUrlParams
+from ..helper import make_rest_call, response_rows
+from ..models import RemovedUrlOutput, StatusSummary
+
+
+class UnblocklistUrlParams(Params):
+    id: str = Param(
+        description="URL ID to unblock",
+        column_name="Mimecast URL ID",
+        primary=True,
+        cef_types=["mimecast url id"],
+    )
 
 
 def unblocklist_url(
@@ -37,7 +48,7 @@ def remove_managed_url(
         output = (
             []
             if rows is None
-            else [parse_output(RemovedUrlOutput, row) for row in response_rows(rows)]
+            else [RemovedUrlOutput(**row) for row in response_rows(rows)]
         )
     except ActionFailure as error:
         raise ActionFailure(

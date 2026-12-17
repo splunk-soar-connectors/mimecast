@@ -12,9 +12,11 @@
 # See the License for the specific language governing permissions and
 # limitations under the License.
 from soar_sdk.abstract import SOARClient
+from soar_sdk.action_results import OutputField
 from soar_sdk.exceptions import ActionFailure
+from soar_sdk.params import Param, Params
 
-from ..models import Asset, FindMemberOutput, FindMemberParams, StatusSummary
+from ..asset import Asset
 from ..consts import (
     DEFAULT_MAX_PAGES,
     DEFAULT_MAX_RESULTS,
@@ -22,7 +24,43 @@ from ..consts import (
     MIMECAST_ERR_PAGINATION,
     MIMECAST_ERR_TYPE_ACTION_PARAMETER,
 )
-from ..helper import make_rest_call, next_page_token, parse_output, response_rows
+from ..helper import make_rest_call, next_page_token, response_rows
+from ..models import MetaOutput, MimecastOutput, StatusSummary
+
+
+class FindMemberParams(Params):
+    member: str = Param(
+        description="The member to find",
+        primary=True,
+        cef_types=["email", "domain"],
+        column_name="Member",
+    )
+    type: str = Param(
+        description="The domain or email of the member to find",
+        default="email",
+        value_list=["email", "domain"],
+    )
+    id: str = Param(
+        description="The Mimecast ID of the group to search",
+        column_name="Mimecast Group ID",
+        primary=True,
+        cef_types=["mimecast group id"],
+    )
+
+
+class FindMemberOutput(MimecastOutput):
+    type: str | None = OutputField(cef_types=[], example_values=["created_manually"])
+    member: str | None = OutputField(cef_types=["email", "domain"])
+    id: str | None
+    domain: str | None = OutputField(
+        cef_types=["domain"], example_values=["testxyz.com"]
+    )
+    emailAddress: str | None = OutputField(
+        cef_types=["email"], example_values=["test@testxyz.com"]
+    )
+    internal: bool | None = OutputField(cef_types=[])
+    meta: MetaOutput | None
+    name: str | None = OutputField(cef_types=[])
 
 
 def find_member(
@@ -40,7 +78,7 @@ def find_member(
         records = response_rows(groups[0].get("groupMembers")) if groups else []
         for record in records:
             if record.get(member_key) == params.member:
-                output = parse_output(FindMemberOutput, record)
+                output = FindMemberOutput(**record)
                 soar.set_summary(StatusSummary(status="Found Member!"))
                 soar.set_message("Status: Found Member!")
                 return [output]

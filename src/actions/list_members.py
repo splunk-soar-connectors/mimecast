@@ -11,11 +11,55 @@
 # WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
 # See the License for the specific language governing permissions and
 # limitations under the License.
-from soar_sdk.abstract import SOARClient
+from typing import Annotated
 
-from ..models import Asset, ListMembersOutput, ListMembersParams, MemberCountSummary
+from pydantic import Field
+from soar_sdk.abstract import SOARClient
+from soar_sdk.action_results import ActionOutput, OutputField
+from soar_sdk.params import Param, Params
+
+from ..asset import Asset
 from ..consts import MIMECAST_API_PATH_GROUP_MEMBERS
-from ..helper import paginate, parse_output, validate_integer
+from ..helper import paginate
+from ..models import MimecastOutput, PaginatedMetaOutput
+
+
+class MemberCountSummary(ActionOutput):
+    num_group_members: int
+
+
+class ListMembersParams(Params):
+    page_size: Annotated[int | None, Field(gt=0)] = Param(
+        description="Number of results to request"
+    )
+    id: str = Param(
+        description="Mimecast ID of the group to return",
+        primary=True,
+        cef_types=["mimecast group id"],
+    )
+
+
+class GroupmembersOutput(MimecastOutput):
+    emailAddress: str | None = OutputField(
+        column_name="Email Address",
+        cef_types=["email"],
+        example_values=["test@testxyz.com"],
+    )
+    domain: str | None = OutputField(
+        column_name="Domain", cef_types=["domain"], example_values=["testxyz.com"]
+    )
+    internal: bool | None = OutputField(cef_types=[])
+    name: str | None = OutputField(cef_types=[])
+    type: str | None = OutputField(cef_types=[], example_values=["created_manually"])
+
+
+class MembersOutput(MimecastOutput):
+    groupMembers: list[GroupmembersOutput] | None
+
+
+class ListMembersOutput(MimecastOutput):
+    members: list[MembersOutput] | None
+    meta: PaginatedMetaOutput | None
 
 
 def list_members(
@@ -25,12 +69,12 @@ def list_members(
         asset,
         MIMECAST_API_PATH_GROUP_MEMBERS,
         data={"meta": {"pagination": {"pageToken": None}}, "data": [{"id": params.id}]},
-        limit=validate_integer(params.page_size, "page_size"),
+        limit=params.page_size,
         data_key="groupMembers",
     )
     members = response.pop("data")
     count = len(members[0]["groupMembers"]) if members else 0
-    output = parse_output(ListMembersOutput, {**response, "members": members})
+    output = ListMembersOutput(**{**response, "members": members})
     soar.set_summary(MemberCountSummary(num_group_members=count))
     soar.set_message(f"Num group members: {count}")
     return output

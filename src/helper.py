@@ -33,9 +33,6 @@ from .consts import (
     DEFAULT_MAX_RESULTS,
     DEFAULT_TIMEOUT,
     MIMECAST_API_PATH_OAUTH_TOKEN,
-    MIMECAST_ERR_INVALID_INT,
-    MIMECAST_ERR_NEGATIVE_AND_ZERO_INT,
-    MIMECAST_ERR_NEGATIVE_INT,
     MIMECAST_ERR_PAGINATION,
     MIMECAST_ERR_PROCESSING_RESPONSE,
 )
@@ -165,14 +162,6 @@ def response_rows(value):
     return value
 
 
-def parse_output(model, data):
-    """Report unexpected response fields without exposing their values in errors."""
-    try:
-        return model.model_validate(data)
-    except ValidationError as error:
-        raise ActionFailure(MIMECAST_ERR_PROCESSING_RESPONSE) from error
-
-
 def first_response_row(response):
     """Extract the first row from an endpoint that should return one."""
     rows = response.get("data")
@@ -181,16 +170,16 @@ def first_response_row(response):
     return rows[0]
 
 
-def parse_write_response(model, response, *, first_row=False):
+def parse_write_response(model, response):
     """Parse an acknowledged write and tell callers to verify it if parsing fails."""
     try:
-        data = first_response_row(response) if first_row else response
-        return parse_output(model, data)
+        row = first_response_row(response)
     except ActionFailure as error:
         raise ActionFailure(
             "Mimecast acknowledged the request, but the result could not be read. "
             "Check the remote state before retrying."
         ) from error
+    return model(**row)
 
 
 def next_page_token(response):
@@ -254,23 +243,6 @@ def paginate(asset, endpoint, *, data, limit=None, data_key=None):
         seen_tokens.add(next_token)
         pagination["pageToken"] = next_token
     raise ActionFailure(MIMECAST_ERR_PAGINATION)
-
-
-def validate_integer(value, key):
-    """Validate a positive integer action parameter."""
-    if value is None:
-        return None
-    try:
-        parsed = int(value)
-        if parsed != value:
-            raise ValueError
-    except (TypeError, ValueError, OverflowError) as error:
-        raise ActionFailure(MIMECAST_ERR_INVALID_INT.format(key=key)) from error
-    if parsed < 0:
-        raise ActionFailure(MIMECAST_ERR_NEGATIVE_INT.format(key=key))
-    if parsed == 0:
-        raise ActionFailure(MIMECAST_ERR_NEGATIVE_AND_ZERO_INT.format(key=key))
-    return parsed
 
 
 def member_filter(member):

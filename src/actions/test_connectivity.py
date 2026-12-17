@@ -11,7 +11,7 @@
 # WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
 # See the License for the specific language governing permissions and
 # limitations under the License.
-from ..models import Asset
+from ..asset import Asset
 from ..consts import MIMECAST_API_PATH_URL_GET_ALL
 from ..helper import make_rest_call
 

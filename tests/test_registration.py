@@ -15,17 +15,19 @@ from unittest.mock import patch
 
 import pytest
 
+from src.actions.add_member import AddMemberParams
+from src.actions.allowlist_url import AllowlistUrlOutput
+from src.actions.blocklist_url import BlocklistUrlOutput
+from src.actions.get_email import GetEmailParams
+from src.actions.list_urls import ListUrlsOutput
+from src.actions.unallowlist_url import UnallowlistUrlParams
+from src.actions.unblocklist_url import UnblocklistUrlParams
 from src.app import app
+from src.asset import Asset
 from src.consts import (
     MIMECAST_API_PATH_URL_DELETE,
     MIMECAST_API_PATH_URL_GET_ALL,
     MIMECAST_SUCC_REMOVE_URL,
-)
-from src.models import (
-    AddMemberParams,
-    Asset,
-    UnallowlistUrlParams,
-    UnblocklistUrlParams,
 )
 
 
@@ -57,7 +59,7 @@ def test_registered_connectivity_requests_a_fresh_token(mimecast_asset):
 
 @pytest.mark.parametrize(
     "response",
-    [{"data": []}, {"data": [{"emailAddress": {"invalid": "shape"}}]}],
+    [{"data": []}, {"data": [None]}],
 )
 def test_registered_add_member_warns_before_retrying_unreadable_response(
     mimecast_asset, response
@@ -118,3 +120,73 @@ def test_registered_url_removal_returns_rows_directly(
     assert result.get_data() == expected_rows
     assert result.get_summary() == {"status": MIMECAST_SUCC_REMOVE_URL}
     assert result.get_message() == f"Status: {MIMECAST_SUCC_REMOVE_URL}"
+
+
+@pytest.mark.parametrize(
+    "output_model", [AllowlistUrlOutput, BlocklistUrlOutput, ListUrlsOutput]
+)
+@pytest.mark.parametrize(
+    ("action", "match_type"),
+    [
+        ("block", "explicit"),
+        (
+            {"name": "block", "ordinal": 0, "whitelist": False},
+            {"name": "explicit", "matchType": {"name": "explicit", "id": 0}},
+        ),
+    ],
+)
+def test_managed_url_output_preserves_api_fields(output_model, action, match_type):
+    row = {"action": action, "matchType": match_type, "port": 443}
+    assert output_model(**row).model_dump() == row
+
+
+def test_registered_add_member_passes_through_unexpected_field_value(mimecast_asset):
+    params = AddMemberParams(id="test-group", member="member@example.com")
+    action = app.actions_manager.get_action("add_member")
+    assert action is not None
+    row = {"emailAddress": {"unexpected": "synthetic.example"}}
+
+    with (
+        patch("src.actions.add_member.make_rest_call", return_value={"data": [row]}),
+        patch.object(app.actions_manager, "add_result") as add_result,
+        patch("soar_sdk.action_results.warning") as warning,
+    ):
+        assert action(params, asset=mimecast_asset)
+
+    assert add_result.call_args.args[0].get_data() == [row]
+    warning.assert_called_once()
+    assert "synthetic.example" not in warning.call_args.args[0]
+
+
+def test_registered_get_email_serializes_table_details_with_raw_response(
+    mimecast_asset,
+):
+    action = app.actions_manager.get_action("get_email")
+    assert action is not None
+    row = {
+        "queueInfo": {"subject": "Example subject"},
+        "recipientInfo": {
+            "messageInfo": {"to": ["recipient@example.com"]},
+            "txInfo": {"queueDetailStatus": "delivered"},
+        },
+        "deliveredMessage": {"recipient@example.com": {"route": "test"}},
+    }
+
+    with (
+        patch("src.actions.get_email.make_rest_call", return_value={"data": [row]}),
+        patch.object(app.actions_manager, "add_result") as add_result,
+    ):
+        assert action(GetEmailParams(id="example"), asset=mimecast_asset)
+
+    result = add_result.call_args.args[0].get_data()[0]
+    assert result == {
+        **row,
+        "id": "example",
+        "message_details": {
+            "subject": "Example subject",
+            "sender": None,
+            "recipients": "recipient@example.com",
+            "status": "delivered",
+            "route": None,
+        },
+    }

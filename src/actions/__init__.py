@@ -15,13 +15,7 @@
 
 from soar_sdk.app import App
 
-from ..models import (
-    EmailCountSummary,
-    GroupCountSummary,
-    MemberCountSummary,
-    StatusSummary,
-    UrlCountSummary,
-)
+from ..models import StatusSummary
 from .add_member import add_member
 from .allowlist_sender import allowlist_sender
 from .allowlist_url import allowlist_url
@@ -30,12 +24,12 @@ from .blocklist_url import blocklist_url
 from .decode_url import decode_url
 from .find_member import find_member
 from .get_email import get_email
-from .list_groups import list_groups
-from .list_members import list_members
-from .list_urls import list_urls
+from .list_groups import GroupCountSummary, list_groups
+from .list_members import MemberCountSummary, list_members
+from .list_urls import UrlCountSummary, list_urls
 from .make_request import make_request
 from .remove_member import remove_member
-from .run_query import run_query
+from .run_query import EmailCountSummary, run_query
 from .test_connectivity import run_test_connectivity
 from .unallowlist_url import unallowlist_url
 from .unblocklist_url import unblocklist_url

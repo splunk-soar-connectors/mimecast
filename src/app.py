@@ -14,8 +14,7 @@
 from soar_sdk.app import App
 
 from .actions import register_actions
-from .models import Asset
-
+from .asset import Asset
 
 app = App(
     name="Mimecast",
