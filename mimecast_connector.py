@@ -57,7 +57,11 @@ class MimecastConnector(BaseConnector):
 
         headers = {"Content-Type": "application/x-www-form-urlencoded"}
 
-        data = {"client_id": self._client_id, "client_secret": self._client_secret, "grant_type": "client_credentials"}
+        data = {
+            "client_id": self._client_id,
+            "client_secret": self._client_secret,
+            "grant_type": "client_credentials",
+        }
 
         try:
             response = requests.post(
@@ -70,7 +74,8 @@ class MimecastConnector(BaseConnector):
 
             if response.status_code != 200:
                 return action_result.set_status(
-                    phantom.APP_ERROR, f"Failed to get access token. Status code: {response.status_code}. Response: {response.text}"
+                    phantom.APP_ERROR,
+                    f"Failed to get access token. Status code: {response.status_code}. Response: {response.text}",
                 )
 
             token_data = response.json()
@@ -86,7 +91,9 @@ class MimecastConnector(BaseConnector):
             try:
                 self.save_state(self._state)
             except Exception as e:
-                return action_result.set_status(phantom.APP_ERROR, f"Error saving token to state: {e!s}")
+                return action_result.set_status(
+                    phantom.APP_ERROR, f"Error saving token to state: {e!s}"
+                )
 
             return phantom.APP_SUCCESS
 
@@ -114,7 +121,12 @@ class MimecastConnector(BaseConnector):
         if response.status_code == 200:
             return RetVal(phantom.APP_SUCCESS, {})
 
-        return RetVal(action_result.set_status(phantom.APP_ERROR, MIMECAST_ERR_EMPTY_RESPONSE.format(code=response.status_code)), None)
+        return RetVal(
+            action_result.set_status(
+                phantom.APP_ERROR, MIMECAST_ERR_EMPTY_RESPONSE.format(code=response.status_code)
+            ),
+            None,
+        )
 
     def _process_html_response(self, response, action_result):
         # An html response, treat it like an error
@@ -147,7 +159,11 @@ class MimecastConnector(BaseConnector):
         except Exception as e:
             error_message = self._get_error_message_from_exception(e)
             return RetVal(
-                action_result.set_status(phantom.APP_ERROR, MIMECAST_ERR_UNABLE_TO_PARSE_JSON_RESPONSE.format(error=error_message)), None
+                action_result.set_status(
+                    phantom.APP_ERROR,
+                    MIMECAST_ERR_UNABLE_TO_PARSE_JSON_RESPONSE.format(error=error_message),
+                ),
+                None,
             )
 
         # Please specify the status codes here
@@ -155,7 +171,9 @@ class MimecastConnector(BaseConnector):
             return RetVal(phantom.APP_SUCCESS, resp_json)
 
         # You should process the error returned in the json
-        message = "Error from server. Message from server: {} ".format(resp_json["fail"][0]["errors"][0]["message"])
+        message = "Error from server. Message from server: {} ".format(
+            resp_json["fail"][0]["errors"][0]["message"]
+        )
 
         return RetVal(action_result.set_status(phantom.APP_ERROR, message), None)
 
@@ -202,19 +220,27 @@ class MimecastConnector(BaseConnector):
         if parameter is not None:
             try:
                 if not float(parameter).is_integer():
-                    action_result.set_status(phantom.APP_ERROR, MIMECAST_ERR_INVALID_INT.format(key=key))
+                    action_result.set_status(
+                        phantom.APP_ERROR, MIMECAST_ERR_INVALID_INT.format(key=key)
+                    )
                     return None
                 parameter = int(parameter)
 
             except Exception:
-                action_result.set_status(phantom.APP_ERROR, MIMECAST_ERR_INVALID_INT.format(key=key))
+                action_result.set_status(
+                    phantom.APP_ERROR, MIMECAST_ERR_INVALID_INT.format(key=key)
+                )
                 return None
 
             if parameter < 0:
-                action_result.set_status(phantom.APP_ERROR, MIMECAST_ERR_NEGATIVE_INT.format(key=key))
+                action_result.set_status(
+                    phantom.APP_ERROR, MIMECAST_ERR_NEGATIVE_INT.format(key=key)
+                )
                 return None
             if not allow_zero and parameter == 0:
-                action_result.set_status(phantom.APP_ERROR, MIMECAST_ERR_NEGATIVE_AND_ZERO_INT.format(key=key))
+                action_result.set_status(
+                    phantom.APP_ERROR, MIMECAST_ERR_NEGATIVE_AND_ZERO_INT.format(key=key)
+                )
                 return None
 
         return parameter
@@ -248,7 +274,17 @@ class MimecastConnector(BaseConnector):
 
         return error_text
 
-    def _paginator(self, endpoint, action_result, limit=None, headers=None, data=None, method="get", data_key=None, **kwargs):
+    def _paginator(
+        self,
+        endpoint,
+        action_result,
+        limit=None,
+        headers=None,
+        data=None,
+        method="get",
+        data_key=None,
+        **kwargs,
+    ):
         action_id = self.get_action_identifier()
         page_size = DEFAULT_MAX_RESULTS
         # If page_size param is present, then validate if pageSize is a positive integer greater than zero
@@ -268,8 +304,12 @@ class MimecastConnector(BaseConnector):
         while True:
             page_count += 1
             if page_count > DEFAULT_MAX_PAGES:
-                return action_result.set_status(phantom.APP_ERROR, MIMECAST_ERR_PAGINATION), response
-            ret_val, interim_response = self._make_rest_call_helper(endpoint, action_result, headers=headers, method=method, data=data, **kwargs)
+                return action_result.set_status(
+                    phantom.APP_ERROR, MIMECAST_ERR_PAGINATION
+                ), response
+            ret_val, interim_response = self._make_rest_call_helper(
+                endpoint, action_result, headers=headers, method=method, data=data, **kwargs
+            )
 
             if phantom.is_fail(ret_val):
                 return ret_val, interim_response
@@ -298,7 +338,9 @@ class MimecastConnector(BaseConnector):
 
             if next_token:
                 if next_token in seen_tokens:
-                    return action_result.set_status(phantom.APP_ERROR, MIMECAST_ERR_PAGINATION), response
+                    return action_result.set_status(
+                        phantom.APP_ERROR, MIMECAST_ERR_PAGINATION
+                    ), response
                 seen_tokens.add(next_token)
                 data["meta"]["pagination"]["pageToken"] = next_token
             else:
@@ -306,7 +348,9 @@ class MimecastConnector(BaseConnector):
 
         return ret_val, response
 
-    def _make_rest_call_helper(self, endpoint, action_result, params=None, data=None, method="get", **kwargs):
+    def _make_rest_call_helper(
+        self, endpoint, action_result, params=None, data=None, method="get", **kwargs
+    ):
         """Helper function to make REST calls with OAuth2 authentication"""
 
         # Check if token is valid, if not get a new one
@@ -316,12 +360,18 @@ class MimecastConnector(BaseConnector):
                 return RetVal(action_result.get_status(), None)
 
         # Set up headers with OAuth2 token
-        headers = {"Authorization": f"Bearer {self._access_token}", "Content-Type": "application/json", "x-request-id": str(uuid.uuid4())}
+        headers = {
+            "Authorization": f"Bearer {self._access_token}",
+            "Content-Type": "application/json",
+            "x-request-id": str(uuid.uuid4()),
+        }
 
         try:
             request_func = getattr(requests, method)
         except AttributeError:
-            return RetVal(action_result.set_status(phantom.APP_ERROR, f"Invalid method: {method}"), None)
+            return RetVal(
+                action_result.set_status(phantom.APP_ERROR, f"Invalid method: {method}"), None
+            )
 
         url = f"{self._base_url}{endpoint}"
 
@@ -366,7 +416,10 @@ class MimecastConnector(BaseConnector):
         except Exception as e:
             return RetVal(
                 action_result.set_status(
-                    phantom.APP_ERROR, MIMECAST_ERR_CONNECTING_SERVER.format(error=self._get_error_message_from_exception(e))
+                    phantom.APP_ERROR,
+                    MIMECAST_ERR_CONNECTING_SERVER.format(
+                        error=self._get_error_message_from_exception(e)
+                    ),
                 ),
                 None,
             )
@@ -385,7 +438,9 @@ class MimecastConnector(BaseConnector):
 
         # Test API access with the token
         self.save_progress("Testing API access...")
-        ret_val, _ = self._make_rest_call_helper(MIMECAST_API_PATH_URL_GET_ALL, action_result, method="post", data={"data": []})
+        ret_val, _ = self._make_rest_call_helper(
+            MIMECAST_API_PATH_URL_GET_ALL, action_result, method="post", data={"data": []}
+        )
         if phantom.is_fail(ret_val):
             self.save_progress(MIMECAST_ERR_TEST_CONN_FAILED)
             return action_result.get_status()
@@ -415,7 +470,9 @@ class MimecastConnector(BaseConnector):
             ]
         }
 
-        ret_val, response = self._make_rest_call_helper(MIMECAST_API_PATH_URL_CREATE, action_result, method="post", data=data)
+        ret_val, response = self._make_rest_call_helper(
+            MIMECAST_API_PATH_URL_CREATE, action_result, method="post", data=data
+        )
 
         if phantom.is_fail(ret_val):
             return ret_val
@@ -441,7 +498,9 @@ class MimecastConnector(BaseConnector):
 
         data = {"data": [{"id": param["id"]}]}
 
-        ret_val, response = self._make_rest_call_helper(MIMECAST_API_PATH_URL_DELETE, action_result, method="post", data=data)
+        ret_val, response = self._make_rest_call_helper(
+            MIMECAST_API_PATH_URL_DELETE, action_result, method="post", data=data
+        )
 
         if phantom.is_fail(ret_val):
             return ret_val
@@ -487,7 +546,9 @@ class MimecastConnector(BaseConnector):
             ]
         }
 
-        ret_val, response = self._make_rest_call_helper(MIMECAST_API_PATH_URL_CREATE, action_result, method="post", data=data)
+        ret_val, response = self._make_rest_call_helper(
+            MIMECAST_API_PATH_URL_CREATE, action_result, method="post", data=data
+        )
 
         if phantom.is_fail(ret_val):
             return ret_val
@@ -519,7 +580,9 @@ class MimecastConnector(BaseConnector):
         if data_object:
             data["data"][0].update(data_object)
 
-        ret_val, response = self._make_rest_call_helper(MIMECAST_API_PATH_GROUP_MEMBER_ADD, action_result, method="post", data=data)
+        ret_val, response = self._make_rest_call_helper(
+            MIMECAST_API_PATH_GROUP_MEMBER_ADD, action_result, method="post", data=data
+        )
 
         if phantom.is_fail(ret_val):
             return ret_val
@@ -551,7 +614,9 @@ class MimecastConnector(BaseConnector):
         if data_object:
             data["data"][0].update(data_object)
 
-        ret_val, response = self._make_rest_call_helper(MIMECAST_API_PATH_GROUP_MEMBER_REMOVE, action_result, method="post", data=data)
+        ret_val, response = self._make_rest_call_helper(
+            MIMECAST_API_PATH_GROUP_MEMBER_REMOVE, action_result, method="post", data=data
+        )
 
         if phantom.is_fail(ret_val):
             return ret_val
@@ -585,7 +650,9 @@ class MimecastConnector(BaseConnector):
 
         data = {"data": [{"sender": param["sender"], "to": param["to"], "action": action}]}
 
-        ret_val, response = self._make_rest_call_helper(MIMECAST_API_PATH_SENDER_MANAGE, action_result, method="post", data=data)
+        ret_val, response = self._make_rest_call_helper(
+            MIMECAST_API_PATH_SENDER_MANAGE, action_result, method="post", data=data
+        )
 
         if phantom.is_fail(ret_val):
             return ret_val
@@ -612,7 +679,9 @@ class MimecastConnector(BaseConnector):
             if limit is None:
                 return action_result.get_status()
 
-        ret_val, response = self._paginator(MIMECAST_API_PATH_URL_GET_ALL, action_result, limit=limit, method="post", data=data)
+        ret_val, response = self._paginator(
+            MIMECAST_API_PATH_URL_GET_ALL, action_result, limit=limit, method="post", data=data
+        )
 
         if phantom.is_fail(ret_val):
             return ret_val
@@ -650,7 +719,12 @@ class MimecastConnector(BaseConnector):
                 return action_result.get_status()
 
         ret_val, response = self._paginator(
-            MIMECAST_API_PATH_GROUP_LIST, action_result, limit=limit, method="post", data=data, data_key="folders"
+            MIMECAST_API_PATH_GROUP_LIST,
+            action_result,
+            limit=limit,
+            method="post",
+            data=data,
+            data_key="folders",
         )
 
         if phantom.is_fail(ret_val):
@@ -681,7 +755,12 @@ class MimecastConnector(BaseConnector):
                 return action_result.get_status()
 
         ret_val, response = self._paginator(
-            MIMECAST_API_PATH_GROUP_MEMBERS, action_result, limit=limit, method="post", data=data, data_key="groupMembers"
+            MIMECAST_API_PATH_GROUP_MEMBERS,
+            action_result,
+            limit=limit,
+            method="post",
+            data=data,
+            data_key="groupMembers",
         )
 
         if phantom.is_fail(ret_val):
@@ -708,7 +787,10 @@ class MimecastConnector(BaseConnector):
         if search_type == "email":
             search_type = "emailAddress"
 
-        data = {"meta": {"pagination": {"pageToken": None, "pageSize": DEFAULT_MAX_RESULTS}}, "data": [{"id": param["id"]}]}
+        data = {
+            "meta": {"pagination": {"pageToken": None, "pageSize": DEFAULT_MAX_RESULTS}},
+            "data": [{"id": param["id"]}],
+        }
         page_count = 0
         seen_tokens = set()
 
@@ -717,7 +799,9 @@ class MimecastConnector(BaseConnector):
             page_count += 1
             if page_count > DEFAULT_MAX_PAGES:
                 return action_result.set_status(phantom.APP_ERROR, MIMECAST_ERR_PAGINATION)
-            ret_val, response = self._make_rest_call_helper(MIMECAST_API_PATH_GROUP_MEMBERS, action_result, method="post", data=data)
+            ret_val, response = self._make_rest_call_helper(
+                MIMECAST_API_PATH_GROUP_MEMBERS, action_result, method="post", data=data
+            )
 
             if phantom.is_fail(ret_val):
                 return ret_val
@@ -788,7 +872,10 @@ class MimecastConnector(BaseConnector):
             except Exception as e:
                 return RetVal(
                     action_result.set_status(
-                        phantom.APP_ERROR, MIMECAST_ERR_TIMESTAMP_INVALID.format(key="Start", error=self._get_error_message_from_exception(e))
+                        phantom.APP_ERROR,
+                        MIMECAST_ERR_TIMESTAMP_INVALID.format(
+                            key="Start", error=self._get_error_message_from_exception(e)
+                        ),
                     ),
                     None,
                 )
@@ -800,7 +887,10 @@ class MimecastConnector(BaseConnector):
             except Exception as e:
                 return RetVal(
                     action_result.set_status(
-                        phantom.APP_ERROR, MIMECAST_ERR_TIMESTAMP_INVALID.format(key="End", error=self._get_error_message_from_exception(e))
+                        phantom.APP_ERROR,
+                        MIMECAST_ERR_TIMESTAMP_INVALID.format(
+                            key="End", error=self._get_error_message_from_exception(e)
+                        ),
                     ),
                     None,
                 )
@@ -817,7 +907,9 @@ class MimecastConnector(BaseConnector):
         if data_object:
             data["data"][0].update(data_object)
 
-        ret_val, response = self._make_rest_call_helper(MIMECAST_API_PATH_MESSAGE_SEARCH, action_result, method="post", data=data)
+        ret_val, response = self._make_rest_call_helper(
+            MIMECAST_API_PATH_MESSAGE_SEARCH, action_result, method="post", data=data
+        )
 
         if phantom.is_fail(ret_val):
             return ret_val
@@ -839,7 +931,9 @@ class MimecastConnector(BaseConnector):
 
         data = {"data": [{"id": param["id"]}]}
 
-        ret_val, response = self._make_rest_call_helper(MIMECAST_API_PATH_MESSAGE_GET, action_result, method="post", data=data)
+        ret_val, response = self._make_rest_call_helper(
+            MIMECAST_API_PATH_MESSAGE_GET, action_result, method="post", data=data
+        )
 
         if phantom.is_fail(ret_val):
             return ret_val
@@ -860,7 +954,9 @@ class MimecastConnector(BaseConnector):
 
         data = {"data": [{"url": param["url"]}]}
 
-        ret_val, response = self._make_rest_call_helper(MIMECAST_API_PATH_URL_DECODE, action_result, method="post", data=data)
+        ret_val, response = self._make_rest_call_helper(
+            MIMECAST_API_PATH_URL_DECODE, action_result, method="post", data=data
+        )
 
         if phantom.is_fail(ret_val):
             return ret_val
@@ -961,7 +1057,9 @@ class MimecastConnector(BaseConnector):
             None if successful, otherwise an error message
         """
         try:
-            self._state["access_token"] = encryption_helper.encrypt(self._access_token, self._asset_id)
+            self._state["access_token"] = encryption_helper.encrypt(
+                self._access_token, self._asset_id
+            )
             if self._token_expires_at:
                 self._state["token_expires_at"] = self._token_expires_at.isoformat()
         except Exception as e:
@@ -978,7 +1076,9 @@ class MimecastConnector(BaseConnector):
             None
         """
         try:
-            self._access_token = encryption_helper.decrypt(self._state["access_token"], self._asset_id)
+            self._access_token = encryption_helper.decrypt(
+                self._state["access_token"], self._asset_id
+            )
             self._token_expires_at = datetime.fromisoformat(self._state.get("token_expires_at", ""))
         except Exception as e:
             self.debug_print(f"Error loading token from state: {e!s}")
@@ -1007,7 +1107,9 @@ if __name__ == "__main__":
     argparser.add_argument("input_test_json", help="Input Test JSON file")
     argparser.add_argument("-u", "--username", help="username", required=False)
     argparser.add_argument("-p", "--password", help="password", required=False)
-    argparser.add_argument("-v", "--verify", action="store_true", help="verify", required=False, default=False)
+    argparser.add_argument(
+        "-v", "--verify", action="store_true", help="verify", required=False, default=False
+    )
 
     args = argparser.parse_args()
     session_id = None
@@ -1039,7 +1141,9 @@ if __name__ == "__main__":
             headers["Referer"] = login_url
 
             print("Logging into Platform to get the session id")
-            r2 = requests.post(login_url, verify=verify, data=data, headers=headers, timeout=DEFAULT_TIMEOUT)
+            r2 = requests.post(
+                login_url, verify=verify, data=data, headers=headers, timeout=DEFAULT_TIMEOUT
+            )
             session_id = r2.cookies["sessionid"]
         except Exception as e:
             print(f"Unable to get session id from the platfrom. Error: {e!s}")
