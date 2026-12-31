@@ -4,7 +4,7 @@ Publisher: Splunk <br>
 Connector Version: 4.0.0 <br>
 Product Vendor: Mimecast <br>
 Product Name: Mimecast <br>
-Minimum Product Version: 6.3.0
+Minimum Product Version: 7.0.0
 
 This app integrates with an instance of Mimecast to perform generic, investigative, and containment actions
 
