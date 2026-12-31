@@ -652,10 +652,7 @@ class MimecastConnector(BaseConnector):
         action_id = self.get_action_identifier()
         action = None
 
-        if action_id == "blocklist_sender":
-            action = "block"
-        else:
-            action = "permit"
+        action = "block" if action_id == "blocklist_sender" else "permit"
 
         data = {"data": [{"sender": param["sender"], "to": param["to"], "action": action}]}
 
