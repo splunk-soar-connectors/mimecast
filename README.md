@@ -1,7 +1,7 @@
 # Mimecast
 
 Publisher: Splunk <br>
-Connector Version: 4.0.0 <br>
+Connector Version: 4.0.1 <br>
 Product Vendor: Mimecast <br>
 Product Name: Mimecast <br>
 Minimum Product Version: 7.0.0
