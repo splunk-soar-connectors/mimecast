@@ -1,4 +1,4 @@
-# File: mimecast_connector.py
+# This source file is mimecast_connector.py.
 #
 # Copyright (c) 2019-2026 Splunk Inc.
 #
